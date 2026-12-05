@@ -1,0 +1,228 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dodaj polnilnico Etrel",
+        "description": "Vnesite naslov ene polnilnice. Modbus TCP mora biti vklopljen v spletnem vmesniku polnilnice. Vsako polnilnico dodajte posebej, tako lahko izpustite polnilnico, ki ji ne zaupate.",
+        "data": {
+          "host": "Naslov"
+        },
+        "data_description": {
+          "host": "IP-naslov ali ime polnilnice v vašem omrežju."
+        }
+      },
+      "settings": {
+        "title": "Polnilnica najdena",
+        "description": "Najdena je polnilnica Etrel {model}, model {model_id}, serijska številka {serial_number}, programska oprema {software_version}, število priključkov: {connectors}. Števci stavbe, ki jih sporoča ta polnilnica: {meters}.",
+        "data": {
+          "name": "Ime",
+          "variant": "Model",
+          "building_meter": "Števec stavbe"
+        },
+        "data_description": {
+          "name": "Ime polnilnice v Home Assistantu, na primer Polnilnica v garaži. Iz njega nastanejo ID-ji entitet.",
+          "variant": "Samodejno uporabi število priključkov, ki ga sporoči polnilnica.",
+          "building_meter": "Samodejno bere števec stavbe le, če polnilnica sporoči, da je priključen."
+        }
+      },
+      "reconfigure": {
+        "title": "Spremeni naslov polnilnice",
+        "description": "Na novem naslovu mora biti ista polnilnica z isto serijsko številko.",
+        "data": {
+          "host": "Naslov"
+        },
+        "data_description": {
+          "host": "IP-naslov ali ime polnilnice v vašem omrežju."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Povezava ni uspela. Preverite naslov in ali je Modbus TCP vklopljen.",
+      "invalid_response": "Naprava je odgovorila, vendar ne kot polnilnica Etrel.",
+      "unknown": "Nepričakovana napaka. Podrobnosti so v dnevniku."
+    },
+    "abort": {
+      "already_configured": "Ta polnilnica je že dodana.",
+      "reconfigure_successful": "Naslov je spremenjen.",
+      "wrong_charger": "Na tem naslovu odgovarja druga polnilnica.",
+      "unknown": "Nepričakovana napaka. Začnite znova."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Možnosti polnilnice",
+        "description": "Razporeditev faz: števci v isti hiši se pogosto ne strinjajo, katera faza je L1. Izberite, na kateri inštalacijski fazi je vsaka faza števca polnilnice, in poimenujte inštalacijske faze tako kot vaši drugi števci.",
+        "data": {
+          "scan_interval": "Interval branja",
+          "variant": "Model",
+          "building_meter": "Števec stavbe",
+          "phase_l1_to": "Faza L1 števca polnilnice je na",
+          "phase_l2_to": "Faza L2 števca polnilnice je na",
+          "phase_l3_to": "Faza L3 števca polnilnice je na",
+          "phase_1_name": "Ime inštalacijske faze 1",
+          "phase_2_name": "Ime inštalacijske faze 2",
+          "phase_3_name": "Ime inštalacijske faze 3"
+        },
+        "data_description": {
+          "scan_interval": "Kako pogosto se bere polnilnica, v sekundah.",
+          "variant": "Samodejno uporabi število priključkov, ki ga sporoči polnilnica.",
+          "building_meter": "Samodejno bere števec stavbe le, če polnilnica sporoči, da je priključen."
+        }
+      }
+    },
+    "error": {
+      "phase_used_twice": "Vsako inštalacijsko fazo lahko izberete le enkrat.",
+      "phase_names_invalid": "Vsaka faza potrebuje ime, imena pa morajo biti različna."
+    }
+  },
+  "selector": {
+    "variant": {
+      "options": {
+        "auto": "Samodejno",
+        "inch": "INCH",
+        "inch_duo": "INCH Duo"
+      }
+    },
+    "building_meter": {
+      "options": {
+        "auto": "Samodejno",
+        "on": "Vedno beri",
+        "off": "Ne beri"
+      }
+    },
+    "installation_phase": {
+      "options": {
+        "1": "Inštalacijska faza 1",
+        "2": "Inštalacijska faza 2",
+        "3": "Inštalacijska faza 3"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Stanje",
+        "state": {
+          "available": "Na voljo",
+          "waiting_for_vehicle": "Čaka na avto",
+          "waiting_for_vehicle_to_start": "Čaka, da avto začne polniti",
+          "charging": "Polni",
+          "paused_by_vehicle": "Avto je ustavil polnjenje",
+          "paused_by_charger": "Polnilnica je ustavila polnjenje",
+          "charging_ended": "Polnjenje končano",
+          "fault": "Napaka",
+          "resuming": "Nadaljuje",
+          "out_of_service": "Ni v uporabi"
+        }
+      },
+      "measured_phases": {
+        "name": "Uporabljene faze",
+        "state": {
+          "three_phases": "Tri faze",
+          "two_phases": "Dve fazi",
+          "single_phase_1": "Ena faza, inštalacijska faza 1",
+          "single_phase_2": "Ena faza, inštalacijska faza 2",
+          "single_phase_3": "Ena faza, inštalacijska faza 3"
+        }
+      },
+      "charging_mode": {
+        "name": "Način polnjenja",
+        "state": {
+          "fast": "Hitro",
+          "smart": "Pametno"
+        }
+      },
+      "target_current": {
+        "name": "Ciljni tok"
+      },
+      "ev_max_current": {
+        "name": "Največji tok avta"
+      },
+      "current_phase": {
+        "name": "Tok {phase}"
+      },
+      "voltage_phase": {
+        "name": "Napetost {phase}"
+      },
+      "power_phase": {
+        "name": "Moč {phase}"
+      },
+      "power": {
+        "name": "Moč"
+      },
+      "frequency": {
+        "name": "Frekvenca"
+      },
+      "power_factor": {
+        "name": "Faktor moči"
+      },
+      "session_energy": {
+        "name": "Energija seje"
+      },
+      "session_duration": {
+        "name": "Trajanje seje"
+      },
+      "departure_time": {
+        "name": "Čas odhoda"
+      },
+      "ev_max_power": {
+        "name": "Največja moč avta"
+      },
+      "ev_planned_energy": {
+        "name": "Načrtovana energija avta"
+      },
+      "lifetime_energy": {
+        "name": "Skupna energija"
+      },
+      "grid_power": {
+        "name": "Moč omrežja"
+      },
+      "grid_import_power": {
+        "name": "Moč odjema iz omrežja"
+      },
+      "grid_export_power": {
+        "name": "Moč oddaje v omrežje"
+      },
+      "grid_current_phase": {
+        "name": "Tok omrežja {phase}"
+      },
+      "grid_power_phase": {
+        "name": "Moč omrežja {phase}"
+      },
+      "cluster_current_phase": {
+        "name": "Tok skupine {phase}"
+      },
+      "cluster_power": {
+        "name": "Moč skupine"
+      }
+    },
+    "binary_sensor": {
+      "vehicle_connected": {
+        "name": "Avto priključen"
+      },
+      "charging": {
+        "name": "Polnjenje"
+      },
+      "current_without_vehicle": {
+        "name": "Tok brez avta"
+      },
+      "meter_connected": {
+        "name": "Povezan"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Branje polnilnice ni uspelo: {error}"
+    },
+    "wrong_charger": {
+      "message": "Na naslovu {host} odgovarja druga polnilnica. Naslov spremenite z možnostjo Ponovno nastavi."
+    }
+  },
+  "device": {
+    "connector": {
+      "name": "Priključek {number}"
+    }
+  }
+}

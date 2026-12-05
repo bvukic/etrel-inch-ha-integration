@@ -15,15 +15,15 @@ Run these in the VS Code terminal inside the container.
 
 - `scripts/lint` formats the code, fixes simple lint problems and runs the mypy type checker in strict mode.
 - `scripts/test` runs all tests with a coverage report. Extra arguments go to pytest, for example `scripts/test -k anonymizer`.
-- `scripts/develop` starts a local Home Assistant on port 8123 with this integration loaded. It becomes useful from milestone 3, when the Home Assistant part of the integration exists. Its configuration lives in the git-ignored `config` folder.
+- `scripts/develop` starts a local Home Assistant on port 8123 with this integration loaded. It loads the integration, so you can add a charger in the browser. Its configuration lives in the git-ignored `config` folder.
 
 The VS Code Testing panel also finds the tests, so you can run or debug a single test with a click.
 
 ## Folder layout
 
-- `custom_components/etrel/` holds the integration. Its subfolder `etrel_modbus/` is the client library that talks to the chargers. The Home Assistant part follows in milestone 3.
+- `custom_components/etrel/` holds the integration. Its subfolder `etrel_modbus/` is the client library that talks to the chargers. The files next to it are the Home Assistant part.
 - `tools/` holds developer tools that are not part of the integration. Today that is `dump_registers.py`.
-- `tests/` mirrors the code folders, like `src/test/java` mirrors `src/main/java` in a Maven project. `tests/tools/` tests `tools/`, and `tests/etrel_modbus/` tests the client library.
+- `tests/` mirrors the code folders, like `src/test/java` mirrors `src/main/java` in a Maven project. `tests/tools/` tests `tools/`, `tests/etrel_modbus/` tests the client library, and the `test_*.py` files directly in `tests/` test the Home Assistant part.
 - `tests/fixtures/registers/` holds raw register recordings from real chargers, used as test data.
 - `docs/` holds the user and developer documentation.
 - `reference/` holds Etrel's own scripts, register sheet and firmware. Git ignores it, and it must never be published.
@@ -60,7 +60,31 @@ The folder `custom_components/etrel/etrel_modbus/` has no Home Assistant imports
 
 The tests in `tests/etrel_modbus/` mirror these files. `fakes.py` holds `FakeTransport`, which answers from the recorded charger fixtures, like a hand-written Mockito stub. The transport tests start a small fake Modbus server on 127.0.0.1. Home Assistant's test plugin blocks network sockets, so that test file asks for the `socket_enabled` fixture.
 
+## The Home Assistant part, in Java terms
+
+These files sit directly in `custom_components/etrel/`.
+
+- `__init__.py` is the entry point. Home Assistant calls `async_setup_entry` once per charger. It creates the client and the coordinator, registers the charger device and starts the sensor platforms. `async_unload_entry` closes the connections.
+- `config_flow.py` holds the set-up wizard. `EtrelConfigFlow` asks for the address, reads the charger read-only, and uses the serial number as the unique ID, so a charger cannot be added twice. A second step shows what was found and asks for a name, the model and the building meter setting. A reconfigure step changes the address of a charger that was already added; it refuses a different charger. `EtrelOptionsFlow` edits the options and reloads the charger.
+- `settings.py` holds `ChargerSettings`, a typed, immutable view of the options, like a Java configuration class bound to a properties file. Nothing else reads the options dictionary directly.
+- `coordinator.py` holds `EtrelCoordinator`, a scheduled service. Before the first poll it reads what the charger is. Then it reads one snapshot per interval and notifies the entities. It refuses to start if a different charger answers at the address.
+- `entity.py` holds the device structure and `EtrelEntity`, the base class of all entities. A single-connector charger is one device. An INCH Duo gets a child device per connector, which is Home Assistant's way of showing parts of one device. The building meter is its own device, linked to the charger.
+- `sensor.py` and `binary_sensor.py` declare the entities as lists of descriptions, a bit like a table of annotations: key, unit, device class and a small function that picks the value. One generic entity class per platform does the rest. Per-phase values are reordered by the user's phase mapping and named with the user's phase names.
+- `diagnostics.py` builds the downloadable diagnostics file. It reads every register block once more and hides the address and the serial number.
+- `translations/` holds English and Slovenian texts.
+
+Home Assistant reserves the states "unknown" and "unavailable". So a connector that Etrel reports as unavailable shows as "out of service", and unknown values become Home Assistant's real unknown state.
+
+## Testing against a real charger
+
+`tests/test_live.py` adds a real charger through the real set-up wizard, checks the main sensors and the diagnostics, prints every value and removes the charger again. It only reads. It is skipped unless you give it an address:
+
+```bash
+ETREL_LIVE_HOST=192.0.2.10 pytest tests/test_live.py -s
+```
+
 ## Versions
 
 - Python 3.14, as required by Home Assistant 2026.12.
 - The tests run against Home Assistant 2026.10.4. That is the newest version that pytest-homeassistant-custom-component offered in December 2026. Behaviour that is new in 2026.12, such as stricter config flow result types, is checked on a real Home Assistant 2026.12 as well.
+- Home Assistant 2026.10 already brings changes the integration follows: forms use the probatio schema library instead of voluptuous, a linked device is given by its registry ID, `via_device_id`, and parts of a device are child devices.

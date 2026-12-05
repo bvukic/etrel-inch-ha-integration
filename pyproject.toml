@@ -22,6 +22,11 @@ files = ["custom_components", "tools", "tests"]
 explicit_package_bases = true
 mypy_path = "."
 
+[[tool.mypy.overrides]]
+# The Home Assistant test helpers ship without type information.
+module = ["pytest_homeassistant_custom_component.*"]
+ignore_missing_imports = true
+
 [tool.ruff]
 target-version = "py314"
 line-length = 100

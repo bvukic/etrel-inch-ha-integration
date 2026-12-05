@@ -117,27 +117,38 @@ class EtrelClient:
         window = await self._read(connector_realtime_block(connector, legacy=True))
         return SnapshotDecoder.connector_state(connector, window)
 
-    async def read_power_management(self) -> PowerManagementState:
-        """Read port 503: whether a building meter is installed, its reading and the cluster."""
+    async def read_power_management(self, load_guard: bool | None = None) -> PowerManagementState:
+        """Read port 503: whether a building meter is installed, its reading and the cluster.
+
+        ``load_guard`` chooses whether to read the building meter: None follows the
+        charger's own setting in register 3000, True always reads it, False never does.
+        """
         installed = SnapshotDecoder.load_guard_installed(await self._read(CLUSTER_SETTINGS))
-        load_guard = SnapshotDecoder.load_guard(await self._read(LOAD_GUARD)) if installed else None
+        read_meter = installed if load_guard is None else load_guard
+        reading = SnapshotDecoder.load_guard(await self._read(LOAD_GUARD)) if read_meter else None
         cluster = SnapshotDecoder.power_cluster(await self._read(POWER_CLUSTER))
-        return PowerManagementState(installed, load_guard, cluster)
+        return PowerManagementState(installed, reading, cluster)
 
     async def read_snapshot(
         self,
         identity: ChargerIdentity,
         connectors: Sequence[int],
         include_power_management: bool,
+        load_guard: bool | None = None,
     ) -> ChargerSnapshot:
         """Read everything that changes, for one poll.
 
         ``connectors`` lists the connectors to read, so a user can override the detected
         variant. ``include_power_management`` is true when port 503 should be read.
+        ``load_guard`` is passed on to ``read_power_management``.
         """
         states = tuple([await self.read_connector_state(number) for number in connectors])
-        power = await self.read_power_management() if include_power_management else None
+        power = await self.read_power_management(load_guard) if include_power_management else None
         return ChargerSnapshot(identity, states, power)
+
+    async def read_registers(self, block: RegisterBlock) -> tuple[int, ...]:
+        """Read one block of raw registers, for diagnostics."""
+        return (await self._read(block)).registers
 
     async def _read(self, block: RegisterBlock) -> RegisterWindow:
         registers = await self._transport.read_input_registers(block.port, block.start, block.count)

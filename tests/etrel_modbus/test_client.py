@@ -155,3 +155,25 @@ def test_tcp_factory_builds_a_tcp_client() -> None:
     client = EtrelClient.tcp("192.0.2.1")
 
     assert not client.uses_legacy_layout
+
+
+async def test_building_meter_can_be_forced_on_or_off() -> None:
+    member = EtrelClient(FakeTransport.recorded(MEMBER))
+    master = EtrelClient(FakeTransport.recorded(MASTER))
+
+    forced_on = await member.read_power_management(load_guard=True)
+    forced_off = await master.read_power_management(load_guard=False)
+
+    assert not forced_on.load_guard_installed
+    assert forced_on.load_guard is not None
+    assert forced_off.load_guard_installed
+    assert forced_off.load_guard is None
+
+
+async def test_read_registers_returns_raw_values() -> None:
+    client = EtrelClient(FakeTransport.recorded(MASTER))
+
+    registers = await client.read_registers(CHARGER_IDENTITY)
+
+    assert len(registers) == CHARGER_IDENTITY.count
+    assert registers[ChargerRegister.CONNECTOR_COUNT - CHARGER_IDENTITY.start] == 1

@@ -30,3 +30,14 @@ A short diary of the project, newest entry last.
 - If a charger rejects the newer registers 48 to 53, the library falls back to the shorter register range from Etrel's 2023 list, and the lifetime meter and charging mode are then reported as unknown.
 - The model flags current without a connected car, which is exactly the outside charger's fault.
 - Wrote 73 new tests. They run against the two recorded chargers and against a fake Modbus server. All 91 tests pass, formatting, linting and strict type checking pass, and the library has nearly full test coverage.
+
+## 5 December 2026: milestone 3, the Home Assistant integration, read-only
+
+- Wrote the Home Assistant part: the set-up wizard with a reconfigure step and options, the coordinator, the devices, 41 sensors and 4 binary sensors per single-connector charger with a building meter, the diagnostics download, and English and Slovenian translations. The developer guide explains each file in Java terms.
+- Each charger is added on its own, so the outside charger can be left out of the production Home Assistant.
+- The options set the poll interval, the model, the building meter, the phase mapping and the phase names. With the mapping, a sensor such as "Grid current A" shows the installation phase, whichever phase the charger's meter calls it.
+- Found that Home Assistant 2026.10 has changed some interfaces: forms use the probatio library, and device links use registry IDs. An INCH Duo's connectors are now child devices of the charger.
+- Wrote 34 new tests for the Home Assistant part and 2 for the library changes. All 127 tests pass, linting and strict type checking pass, and coverage is 95 percent.
+- Added an optional live test that runs the real set-up wizard against a real charger, read-only. It passed against both chargers. The garage charger gave 45 entities and the building meter. The outside charger gave 30 entities, and its "Current without a car" problem sensor was on, with 11.5 A on L3.
+- New finding: the outside charger's lifetime counter grew by about 3 kWh during the day with no car connected. So the phantom current is counted as charged energy, which confirms that this charger's energy figures cannot be trusted.
+- Still to do for this milestone: install the integration on the production Home Assistant, with the garage charger only.
