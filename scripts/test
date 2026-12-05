@@ -2,4 +2,4 @@
 # Runs the tests with a coverage report. Extra arguments go to pytest.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-pytest --cov=tools --cov-report=term-missing "$@"
+pytest --cov=custom_components --cov=tools --cov-report=term-missing "$@"

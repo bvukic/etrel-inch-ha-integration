@@ -21,3 +21,12 @@ A short diary of the project, newest entry last.
 - Recorded both chargers as test fixtures, with the serial numbers replaced by zeros: inch_pro_master_load_guard.json and inch_pro_member_phantom_l3.json.
 - Checked in a Python 3.14 container: formatting, linting and strict type checking pass, and all 18 tests pass.
 - The developer guide is docs/development.md.
+
+## 5 December 2026: milestone 2, client library
+
+- The user decided that each charger is adopted into Home Assistant on its own, so a user can leave out a charger. In our house, the outside charger will not be adopted into the production Home Assistant, because its meter shows a ghost current on L3 that would corrupt the energy data. This requirement is in the development plan for milestone 3.
+- Wrote the client library in custom_components/etrel/etrel_modbus: transport, register map, codec, typed models, decoder and the EtrelClient service class. The developer guide explains each part in Java terms.
+- The library detects INCH and INCH Duo from the connector count, reads every connector, and checks whether port 503 answers and whether the charger has a building meter.
+- If a charger rejects the newer registers 48 to 53, the library falls back to the shorter register range from Etrel's 2023 list, and the lifetime meter and charging mode are then reported as unknown.
+- The model flags current without a connected car, which is exactly the outside charger's fault.
+- Wrote 73 new tests. They run against the two recorded chargers and against a fake Modbus server. All 91 tests pass, formatting, linting and strict type checking pass, and the library has nearly full test coverage.

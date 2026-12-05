@@ -18,8 +18,9 @@ python_version = "3.14"
 strict = true
 warn_unreachable = true
 show_error_codes = true
-# custom_components is added here in milestone 2, when the integration exists.
-files = ["tools", "tests"]
+files = ["custom_components", "tools", "tests"]
+explicit_package_bases = true
+mypy_path = "."
 
 [tool.ruff]
 target-version = "py314"

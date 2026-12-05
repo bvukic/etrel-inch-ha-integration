@@ -15,15 +15,15 @@ Run these in the VS Code terminal inside the container.
 
 - `scripts/lint` formats the code, fixes simple lint problems and runs the mypy type checker in strict mode.
 - `scripts/test` runs all tests with a coverage report. Extra arguments go to pytest, for example `scripts/test -k anonymizer`.
-- `scripts/develop` starts a local Home Assistant on port 8123 with this integration loaded. It becomes useful from milestone 2, when the integration exists. Its configuration lives in the git-ignored `config` folder.
+- `scripts/develop` starts a local Home Assistant on port 8123 with this integration loaded. It becomes useful from milestone 3, when the Home Assistant part of the integration exists. Its configuration lives in the git-ignored `config` folder.
 
 The VS Code Testing panel also finds the tests, so you can run or debug a single test with a click.
 
 ## Folder layout
 
-- `custom_components/etrel/` will hold the integration, from milestone 2.
+- `custom_components/etrel/` holds the integration. Its subfolder `etrel_modbus/` is the client library that talks to the chargers. The Home Assistant part follows in milestone 3.
 - `tools/` holds developer tools that are not part of the integration. Today that is `dump_registers.py`.
-- `tests/` mirrors the code folders, like `src/test/java` mirrors `src/main/java` in a Maven project. `tests/tools/` tests `tools/`.
+- `tests/` mirrors the code folders, like `src/test/java` mirrors `src/main/java` in a Maven project. `tests/tools/` tests `tools/`, and `tests/etrel_modbus/` tests the client library.
 - `tests/fixtures/registers/` holds raw register recordings from real chargers, used as test data.
 - `docs/` holds the user and developer documentation.
 - `reference/` holds Etrel's own scripts, register sheet and firmware. Git ignores it, and it must never be published.
@@ -45,6 +45,20 @@ The tool uses only Modbus function code 4, "read input registers", so it cannot 
 - `RegisterBlock`, `BlockResult` and `RegisterDump` are frozen dataclasses, comparable to Java records.
 - `RegisterDumper` is the service class. It gets its reader through the constructor, which is dependency injection without a framework.
 - `SerialAnonymizer` is a small helper class with one job.
+
+## The client library, in Java terms
+
+The folder `custom_components/etrel/etrel_modbus/` has no Home Assistant imports, so it could later become its own package on PyPI. It is built in layers, from the bottom up.
+
+- `transport.py` sends Modbus requests. `ModbusTransport` is a `typing.Protocol`, the Java interface. `ModbusTcpTransport` implements it with asyncio streams and keeps one connection open per port. If a kept-open connection has died, for example after a charger restart, it reconnects once. We wrote it ourselves instead of using pymodbus, because we need only one or two Modbus functions and pymodbus changes its API between versions.
+- `registers.py` is the register map. Each `IntEnum` is a named list of addresses, like a Java enum with an int field. `RegisterBlock` describes one read request.
+- `codec.py` turns raw 16-bit registers into numbers and text. `RegisterCodec` is a utility class with static methods. `RegisterWindow` is the answer to one block read, addressed with the charger's own register numbers.
+- `models.py` holds the results. The enums are Java enums. The frozen dataclasses, such as `ConnectorState` and `LoadGuardReading`, are Java records. `PhaseMapping` reorders phase values, because meters in one house often disagree about which phase is L1.
+- `decoder.py` holds `SnapshotDecoder`, a stateless mapper from register windows to models.
+- `client.py` holds `EtrelClient`, the service class. It gets its transport through the constructor, which is dependency injection without a framework. `describe()` finds out what a charger is, for setting it up. `read_snapshot()` reads everything that changes, for one poll.
+- `errors.py` holds the exceptions. They all derive from `EtrelError`, so callers can catch one base class.
+
+The tests in `tests/etrel_modbus/` mirror these files. `fakes.py` holds `FakeTransport`, which answers from the recorded charger fixtures, like a hand-written Mockito stub. The transport tests start a small fake Modbus server on 127.0.0.1. Home Assistant's test plugin blocks network sockets, so that test file asks for the `socket_enabled` fixture.
 
 ## Versions
 

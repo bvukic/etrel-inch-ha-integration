@@ -10,6 +10,7 @@ Agreed on 5 December 2026.
 - Meter phases can be mapped to installation phases and renamed, because meters in one house often disagree about phase names.
 - Control of the charger is possible but switched off by default.
 - It works together with other meters in Home Assistant, such as a solar inverter, by letting the user pick their sensors.
+- The user chooses which chargers to adopt. Each charger is added on its own, by its address, so a charger with unreliable readings can simply be left out. Adding the cluster master never adds the other chargers automatically. A charger that was added can be disabled or removed later without affecting the others.
 
 ## Architecture
 
