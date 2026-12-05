@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 import pytest
 
 from custom_components.etrel.etrel_modbus import (
@@ -7,6 +9,8 @@ from custom_components.etrel.etrel_modbus import (
     EtrelConnectionError,
     EtrelExceptionResponse,
 )
+from custom_components.etrel.etrel_modbus.codec import RegisterCodec
+from custom_components.etrel.etrel_modbus.models import Phase
 from custom_components.etrel.etrel_modbus.registers import (
     CHARGER_IDENTITY,
     ChargerRegister,
@@ -177,3 +181,105 @@ async def test_read_registers_returns_raw_values() -> None:
 
     assert len(registers) == CHARGER_IDENTITY.count
     assert registers[ChargerRegister.CONNECTOR_COUNT - CHARGER_IDENTITY.start] == 1
+
+
+def float_at(fake: FakeTransport, index: int = -1) -> float:
+    return RegisterCodec.float32(fake.writes[index][2])
+
+
+async def test_current_limit_is_written_as_float_for_the_right_connector() -> None:
+    fake = FakeTransport.recorded(MASTER)
+    client = EtrelClient(fake)
+
+    await client.set_current_limit(1, 10, maximum=20)
+    await client.set_current_limit(2, 16, maximum=20)
+
+    assert [(port, address) for port, address, _ in fake.writes] == [
+        (Port.CHARGER, 8),
+        (Port.CHARGER, 108),
+    ]
+    assert float_at(fake, 0) == 10.0
+    assert float_at(fake, 1) == 16.0
+
+
+@pytest.mark.parametrize("amps", [5.9, 20.5, 33.0, float("nan")])
+async def test_current_limit_outside_the_range_is_never_sent(amps: float) -> None:
+    fake = FakeTransport.recorded(MASTER)
+
+    with pytest.raises(ValueError, match="current limit must be 6 to 20 A"):
+        await EtrelClient(fake).set_current_limit(1, amps, maximum=20)
+
+    assert fake.writes == []
+
+
+async def test_installer_maximum_above_32_is_capped() -> None:
+    with pytest.raises(ValueError, match="6 to 32 A"):
+        await EtrelClient(FakeTransport.recorded(MASTER)).set_current_limit(1, 40, maximum=63)
+
+
+async def test_triggers_write_to_their_registers() -> None:
+    fake = FakeTransport.recorded(MASTER)
+    client = EtrelClient(fake)
+
+    await client.stop_charging(1)
+    await client.pause_charging(1)
+    await client.release_current_limit(1)
+    await client.release_power_limit(2)
+
+    assert fake.writes == [
+        (Port.CHARGER, 1, [1]),
+        (Port.CHARGER, 2, [1]),
+        (Port.CHARGER, 10, [1]),
+        (Port.CHARGER, 113, [1]),
+    ]
+
+
+async def test_power_limit() -> None:
+    fake = FakeTransport.recorded(MASTER)
+    client = EtrelClient(fake)
+
+    await client.set_power_limit(1, 7.4)
+
+    assert fake.writes[0][1] == 11
+    assert float_at(fake) == pytest.approx(7.4)
+    with pytest.raises(ValueError, match="22"):
+        await client.set_power_limit(1, 0)
+
+
+async def test_departure_time_needs_a_time_zone() -> None:
+    fake = FakeTransport.recorded(MASTER)
+    client = EtrelClient(fake)
+    departure = datetime(2026, 12, 6, 4, 30, tzinfo=UTC)
+
+    await client.set_departure_time(1, departure)
+
+    assert fake.writes[0][1] == 4
+    assert RegisterCodec.int64(fake.writes[0][2]) == int(departure.timestamp())
+    with pytest.raises(ValueError, match="time zone"):
+        await client.set_departure_time(1, datetime(2026, 12, 6, 4, 30))
+
+
+async def test_household_limit_goes_to_port_503_per_phase() -> None:
+    fake = FakeTransport.recorded(MASTER)
+    client = EtrelClient(fake)
+
+    await client.set_household_limit(Phase.L1, 15, maximum=25)
+    await client.set_household_limit(Phase.L3, 14, maximum=25)
+
+    assert [(port, address) for port, address, _ in fake.writes] == [
+        (Port.POWER_MANAGEMENT, 2000),
+        (Port.POWER_MANAGEMENT, 2004),
+    ]
+    assert float_at(fake) == 14.0
+    with pytest.raises(ValueError, match="household limit must be 6 to 25 A"):
+        await client.set_household_limit(Phase.L2, 26, maximum=25)
+
+
+async def test_charger_refusal_is_raised() -> None:
+    fake = FakeTransport.recorded(MASTER)
+    fake.write_error = EtrelExceptionResponse.SETPOINT_TOO_HIGH
+
+    with pytest.raises(EtrelExceptionResponse) as caught:
+        await EtrelClient(fake).set_current_limit(1, 16, maximum=20)
+
+    assert caught.value.is_setpoint_too_high

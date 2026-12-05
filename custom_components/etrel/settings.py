@@ -12,11 +12,14 @@ from enum import StrEnum
 from typing import Any, Self
 
 from .const import (
+    CONF_ALLOW_CONTROL,
     CONF_BUILDING_METER,
+    CONF_HOUSEHOLD_LIMIT_MAX,
     CONF_PHASE_NAMES,
     CONF_PHASE_TARGETS,
     CONF_SCAN_INTERVAL,
     CONF_VARIANT,
+    DEFAULT_HOUSEHOLD_LIMIT_MAX,
     DEFAULT_PHASE_NAMES,
     DEFAULT_SCAN_INTERVAL,
 )
@@ -53,6 +56,10 @@ class ChargerSettings:
     scan_interval: timedelta = DEFAULT_SCAN_INTERVAL
     phase_mapping: PhaseMapping = IDENTITY_MAPPING
     phase_names: tuple[str, str, str] = DEFAULT_PHASE_NAMES
+    allow_control: bool = False
+    """Whether Home Assistant may send commands to the charger. Off by default."""
+    household_limit_max: float = DEFAULT_HOUSEHOLD_LIMIT_MAX
+    """The highest household current limit Home Assistant may set, in A."""
 
     @classmethod
     def from_options(cls, options: Mapping[str, Any]) -> Self:
@@ -76,6 +83,10 @@ class ChargerSettings:
             ),
             phase_mapping=PhaseMapping(*targets),
             phase_names=(names[0], names[1], names[2]),
+            allow_control=bool(options.get(CONF_ALLOW_CONTROL, default.allow_control)),
+            household_limit_max=float(
+                options.get(CONF_HOUSEHOLD_LIMIT_MAX, default.household_limit_max)
+            ),
         )
 
     def to_options(self) -> dict[str, Any]:
@@ -84,6 +95,8 @@ class ChargerSettings:
             CONF_VARIANT: self.variant.value,
             CONF_BUILDING_METER: self.building_meter.value,
             CONF_SCAN_INTERVAL: int(self.scan_interval.total_seconds()),
+            CONF_ALLOW_CONTROL: self.allow_control,
+            CONF_HOUSEHOLD_LIMIT_MAX: self.household_limit_max,
         }
         for key, source in zip(CONF_PHASE_TARGETS, Phase, strict=True):
             options[key] = str(int(self.phase_mapping.target(source)))

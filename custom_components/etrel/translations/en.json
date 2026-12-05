@@ -62,12 +62,16 @@
           "phase_l3_to": "Charger meter phase L3 is on",
           "phase_1_name": "Name of installation phase 1",
           "phase_2_name": "Name of installation phase 2",
-          "phase_3_name": "Name of installation phase 3"
+          "phase_3_name": "Name of installation phase 3",
+          "allow_control": "Allow control",
+          "household_limit_max": "Highest household limit"
         },
         "data_description": {
           "scan_interval": "How often the charger is read, in seconds.",
           "variant": "Automatic uses the number of connectors the charger reports.",
-          "building_meter": "Automatic reads the building meter only if the charger says one is connected."
+          "building_meter": "Automatic reads the building meter only if the charger says one is connected.",
+          "allow_control": "Lets Home Assistant set the charging current, pause and stop charging, and set the household limit. Off by default. Switching it off removes the control entities.",
+          "household_limit_max": "The highest household current limit per phase that Home Assistant may set, in amperes. Use your main fuse or lower."
         }
       }
     },
@@ -210,6 +214,25 @@
       "meter_connected": {
         "name": "Connected"
       }
+    },
+    "number": {
+      "current_limit": {
+        "name": "Current limit"
+      },
+      "household_limit": {
+        "name": "Household limit {phase}"
+      }
+    },
+    "button": {
+      "release_current_limit": {
+        "name": "Release current limit"
+      },
+      "pause_charging": {
+        "name": "Pause charging"
+      },
+      "stop_charging": {
+        "name": "Stop charging"
+      }
     }
   },
   "exceptions": {
@@ -218,6 +241,18 @@
     },
     "wrong_charger": {
       "message": "A different charger answers at {host}. Change the address with Reconfigure."
+    },
+    "value_out_of_range": {
+      "message": "The value is not allowed: {error}"
+    },
+    "setpoint_too_high": {
+      "message": "The charger refused the current limit as too high: {error}"
+    },
+    "command_refused": {
+      "message": "The charger refused the command: {error}"
+    },
+    "command_failed": {
+      "message": "The command could not be sent to the charger: {error}"
     }
   },
   "device": {

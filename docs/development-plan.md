@@ -54,6 +54,6 @@ It lives in `custom_components/etrel/etrel_modbus/`, with no Home Assistant impo
 1. Set-up: repository, Dev Container, tooling, project log and register recordings. Done on 5 December 2026.
 2. Client library: models, codec and client, read-only, with tests. Done on 5 December 2026.
 3. Home Assistant integration, read-only: config flow, coordinator, sensors, meter device, diagnostics and translations. Code done and tested against both real chargers on 5 December 2026. Installing it on the production Home Assistant, with the garage charger only, is still to do.
-4. Control: car current, release, pause, stop and the household limit, switched off by default. Includes checking which current values firmware 7.1.1 accepts, and whether the charger's overload protection treats solar export as extra room.
+4. Control: car current, release, pause, stop and the household limit, switched off by default. Code and simulated tests done on 5 December 2026; the tests on a real charger wait for the owner's go-ahead. Includes checking which current values firmware 7.1.1 accepts, and whether the charger's overload protection treats solar export as extra room.
 5. Solar surplus: external sensor options and the blueprint, tested on a sunny day.
 6. Publishing: README, HACS checks, first GitHub release, then a request to join the Marketplace default list. The manifest still needs the GitHub account name for codeowners, documentation and issue tracker.

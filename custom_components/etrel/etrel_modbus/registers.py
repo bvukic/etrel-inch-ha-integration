@@ -6,8 +6,8 @@ write scripts, and recordings from real chargers on software 7.1.1.
 All addresses are the actual values sent in Modbus requests. All values are big-endian,
 both within a 16-bit register and across the registers of a multi-register value.
 
-Readings are input registers, function code 4. Commands are holding registers, function
-code 16, and are added in milestone 4.
+Readings are input registers, function code 4. Commands are holding registers, written
+with function code 16.
 
 Each enum below is a named list of addresses, comparable to a Java enum with an int field.
 The comment after each member gives its data type and unit.
@@ -63,6 +63,47 @@ class ConnectorRegister(IntEnum):
     EV_PLANNED_ENERGY = 46  # float32, kWh
     LIFETIME_ENERGY = 48  # int64, mWh; not in the 2023 list, but present on 5.x and 7.x
     CHARGING_MODE = 53  # int16, ChargingMode; not in the 2023 list
+
+
+class ConnectorCommand(IntEnum):
+    """Holding registers for connector 1 commands on port 502.
+
+    Add ``CONNECTOR_OFFSET`` for connector 2. For the triggers, the written value is
+    ignored: the write itself is the command.
+    """
+
+    STOP_CHARGING = 1  # trigger
+    PAUSE_CHARGING = 2  # trigger
+    DEPARTURE_TIME = 4  # int64, Unix time in s
+    CURRENT_SETPOINT = 8  # float32, A, 6 to 32; the charger rounds it to whole amperes
+    CANCEL_CURRENT_SETPOINT = 10  # trigger
+    POWER_SETPOINT = 11  # float32, kW, at most 22
+    CANCEL_POWER_SETPOINT = 13  # trigger
+
+
+class ClusterCommand(IntEnum):
+    """Holding registers on port 503: the household current limit per phase.
+
+    The cluster master's power management keeps the building's current at the meter
+    below these limits, sharing what is left among the chargers.
+    """
+
+    LIMIT_L1 = 2000  # float32, A, at least 6
+    LIMIT_L2 = 2002  # float32, A, at least 6
+    LIMIT_L3 = 2004  # float32, A, at least 6
+
+
+MIN_CURRENT = 6.0
+"""The lowest charging current IEC 61851 allows, and the lowest limit Etrel accepts."""
+
+MAX_CURRENT = 32.0
+"""The highest current setpoint an INCH charger accepts."""
+
+MAX_POWER_KW = 22.0
+"""The highest power setpoint an INCH charger accepts."""
+
+TRIGGER = 1
+"""The value written to trigger registers. Etrel ignores it."""
 
 
 class ChargerRegister(IntEnum):

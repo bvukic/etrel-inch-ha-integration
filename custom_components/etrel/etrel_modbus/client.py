@@ -4,14 +4,17 @@ It depends only on the ``ModbusTransport`` interface, which it receives through 
 constructor. That is dependency injection without a framework: production code passes a
 ``ModbusTcpTransport``, and tests pass a fake.
 
-The client is read-only in milestone 2. Commands are added in milestone 4.
+Commands check their limits before anything is sent, and raise ``ValueError`` for a value
+the charger must not get. The charger is the final judge: it may still refuse a value,
+which raises ``EtrelExceptionResponse``.
 """
 
 from collections.abc import Sequence
+from datetime import datetime
 from types import TracebackType
 from typing import Self
 
-from .codec import RegisterWindow
+from .codec import RegisterCodec, RegisterWindow
 from .decoder import SnapshotDecoder
 from .errors import EtrelConnectionError, EtrelExceptionResponse
 from .models import (
@@ -20,14 +23,23 @@ from .models import (
     ChargerSnapshot,
     ConnectorSettings,
     ConnectorState,
+    Phase,
     PowerManagementState,
 )
 from .registers import (
     CHARGER_IDENTITY,
     CLUSTER_SETTINGS,
     LOAD_GUARD,
+    MAX_CURRENT,
+    MAX_POWER_KW,
+    MIN_CURRENT,
     POWER_CLUSTER,
+    TRIGGER,
+    ClusterCommand,
+    ConnectorCommand,
+    Port,
     RegisterBlock,
+    connector_offset,
     connector_realtime_block,
     connector_settings_block,
 )
@@ -150,6 +162,76 @@ class EtrelClient:
         """Read one block of raw registers, for diagnostics."""
         return (await self._read(block)).registers
 
+    async def set_current_limit(
+        self, connector: int, amps: float, maximum: float = MAX_CURRENT
+    ) -> None:
+        """Limit a connector's charging current, in A.
+
+        ``maximum`` is the installer's limit for this connector; the value must lie between
+        6 A and that limit. The charger rounds the setpoint to whole amperes.
+        """
+        _check_range("current limit", amps, MIN_CURRENT, min(maximum, MAX_CURRENT))
+        await self._command(
+            connector, ConnectorCommand.CURRENT_SETPOINT, RegisterCodec.encode_float32(amps)
+        )
+
+    async def release_current_limit(self, connector: int) -> None:
+        """Remove the current limit, so the charger returns to its own power management."""
+        await self._command(connector, ConnectorCommand.CANCEL_CURRENT_SETPOINT, [TRIGGER])
+
+    async def set_power_limit(self, connector: int, kilowatts: float) -> None:
+        """Limit a connector's charging power, in kW, above 0 and at most 22 kW."""
+        if not 0 < kilowatts <= MAX_POWER_KW:
+            raise ValueError(f"power limit must be above 0 and at most {MAX_POWER_KW} kW")
+        await self._command(
+            connector, ConnectorCommand.POWER_SETPOINT, RegisterCodec.encode_float32(kilowatts)
+        )
+
+    async def release_power_limit(self, connector: int) -> None:
+        """Remove the power limit."""
+        await self._command(connector, ConnectorCommand.CANCEL_POWER_SETPOINT, [TRIGGER])
+
+    async def pause_charging(self, connector: int) -> None:
+        """Pause the charging session; the car stays connected."""
+        await self._command(connector, ConnectorCommand.PAUSE_CHARGING, [TRIGGER])
+
+    async def stop_charging(self, connector: int) -> None:
+        """End the charging session."""
+        await self._command(connector, ConnectorCommand.STOP_CHARGING, [TRIGGER])
+
+    async def set_departure_time(self, connector: int, departure: datetime) -> None:
+        """Tell the charger when the car leaves. ``departure`` must carry a time zone."""
+        if departure.tzinfo is None:
+            raise ValueError("departure time needs a time zone")
+        seconds = int(departure.timestamp())
+        await self._command(
+            connector, ConnectorCommand.DEPARTURE_TIME, RegisterCodec.encode_int64(seconds)
+        )
+
+    async def set_household_limit(self, phase: Phase, amps: float, maximum: float) -> None:
+        """Set the household current limit of one meter phase, in A.
+
+        Only the cluster master acts on it. ``phase`` is the meter's own phase number.
+        ``maximum`` is the highest limit the caller allows, normally the main fuse.
+        """
+        _check_range("household limit", amps, MIN_CURRENT, maximum)
+        register = (ClusterCommand.LIMIT_L1, ClusterCommand.LIMIT_L2, ClusterCommand.LIMIT_L3)[
+            phase - 1
+        ]
+        await self._transport.write_registers(
+            Port.POWER_MANAGEMENT, register, RegisterCodec.encode_float32(amps)
+        )
+
+    async def _command(self, connector: int, command: ConnectorCommand, values: list[int]) -> None:
+        address = command + connector_offset(connector)
+        await self._transport.write_registers(Port.CHARGER, address, values)
+
     async def _read(self, block: RegisterBlock) -> RegisterWindow:
         registers = await self._transport.read_input_registers(block.port, block.start, block.count)
         return RegisterWindow(block, tuple(registers))
+
+
+def _check_range(name: str, value: float, low: float, high: float) -> None:
+    """Raise ``ValueError`` unless ``low <= value <= high``."""
+    if not low <= value <= high:
+        raise ValueError(f"{name} must be {low:g} to {high:g} A, not {value:g} A")

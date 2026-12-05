@@ -1,9 +1,13 @@
 """A small asyncio Modbus TCP transport for Etrel chargers.
 
 Why not pymodbus? The integration needs only two Modbus functions: read input registers
-now, and write multiple registers in milestone 4. Implementing them directly takes about
-a hundred lines, needs no extra package, and protects the integration from the API
-changes that pymodbus has made between versions.
+and write multiple registers. Implementing them directly takes about a hundred and fifty
+lines, needs no extra package, and protects the integration from the API changes that
+pymodbus has made between versions.
+
+A request on a kept-open connection that turns out to be dead is sent once more on a fresh
+connection. That is safe for writes too, because every Etrel command can be repeated
+without harm: a setpoint is set to the same value, a pause or stop is simply confirmed.
 
 ``ModbusTransport`` is the interface the client depends on. ``ModbusTcpTransport`` is the
 real implementation. Tests use fakes that implement the same interface.
@@ -19,8 +23,10 @@ from .errors import EtrelConnectionError, EtrelExceptionResponse, EtrelProtocolE
 from .registers import Port
 
 READ_INPUT_REGISTERS = 0x04
+WRITE_MULTIPLE_REGISTERS = 0x10
 EXCEPTION_FLAG = 0x80
 MAX_READ_COUNT = 125
+MAX_WRITE_COUNT = 123
 DEFAULT_UNIT_ID = 1
 DEFAULT_TIMEOUT = 5.0
 
@@ -33,6 +39,10 @@ class ModbusTransport(Protocol):
 
     async def read_input_registers(self, port: Port, address: int, count: int) -> list[int]:
         """Return ``count`` input registers starting at ``address`` on ``port``."""
+        ...
+
+    async def write_registers(self, port: Port, address: int, values: list[int]) -> None:
+        """Write holding registers starting at ``address`` on ``port``."""
         ...
 
     async def close(self) -> None:
@@ -149,6 +159,21 @@ class ModbusTcpTransport:
         body = await self._connection(port).request(self._unit_id, pdu)
         return self._parse_read_answer(body, count)
 
+    async def write_registers(self, port: Port, address: int, values: list[int]) -> None:
+        """Write holding registers with function code 16."""
+        count = len(values)
+        if not 1 <= count <= MAX_WRITE_COUNT:
+            raise ValueError(f"count must be 1 to {MAX_WRITE_COUNT}, not {count}")
+        if not 0 <= address <= 0xFFFF - count + 1:
+            raise ValueError(f"address {address} is out of range")
+        if any(not 0 <= value <= 0xFFFF for value in values):
+            raise ValueError(f"register values must be 0 to 65535: {values}")
+        pdu = struct.pack(
+            f">BHHB{count}H", WRITE_MULTIPLE_REGISTERS, address, count, 2 * count, *values
+        )
+        body = await self._connection(port).request(self._unit_id, pdu)
+        self._check_write_answer(body, address, count)
+
     async def close(self) -> None:
         """Close every open connection."""
         for connection in self._connections.values():
@@ -159,6 +184,13 @@ class ModbusTcpTransport:
         if port not in self._connections:
             self._connections[port] = _PortConnection(self._host, self._ports[port], self._timeout)
         return self._connections[port]
+
+    @staticmethod
+    def _check_write_answer(body: bytes, address: int, count: int) -> None:
+        if body[:1] == bytes([WRITE_MULTIPLE_REGISTERS | EXCEPTION_FLAG]) and len(body) >= 2:
+            raise EtrelExceptionResponse(body[1])
+        if body != struct.pack(">BHH", WRITE_MULTIPLE_REGISTERS, address, count):
+            raise EtrelProtocolError(f"unexpected answer to a write: {body.hex()}")
 
     @staticmethod
     def _parse_read_answer(body: bytes, count: int) -> list[int]:

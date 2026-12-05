@@ -62,12 +62,16 @@
           "phase_l3_to": "Faza L3 števca polnilnice je na",
           "phase_1_name": "Ime inštalacijske faze 1",
           "phase_2_name": "Ime inštalacijske faze 2",
-          "phase_3_name": "Ime inštalacijske faze 3"
+          "phase_3_name": "Ime inštalacijske faze 3",
+          "allow_control": "Dovoli upravljanje",
+          "household_limit_max": "Najvišja omejitev hiše"
         },
         "data_description": {
           "scan_interval": "Kako pogosto se bere polnilnica, v sekundah.",
           "variant": "Samodejno uporabi število priključkov, ki ga sporoči polnilnica.",
-          "building_meter": "Samodejno bere števec stavbe le, če polnilnica sporoči, da je priključen."
+          "building_meter": "Samodejno bere števec stavbe le, če polnilnica sporoči, da je priključen.",
+          "allow_control": "Home Assistantu dovoli nastavljanje toka polnjenja, premor in ustavitev polnjenja ter nastavljanje omejitve hiše. Privzeto izklopljeno. Izklop odstrani entitete za upravljanje.",
+          "household_limit_max": "Najvišja omejitev toka hiše na fazo, ki jo sme nastaviti Home Assistant, v amperih. Uporabite glavno varovalko ali manj."
         }
       }
     },
@@ -210,6 +214,25 @@
       "meter_connected": {
         "name": "Povezan"
       }
+    },
+    "number": {
+      "current_limit": {
+        "name": "Omejitev toka"
+      },
+      "household_limit": {
+        "name": "Omejitev hiše {phase}"
+      }
+    },
+    "button": {
+      "release_current_limit": {
+        "name": "Sprosti omejitev toka"
+      },
+      "pause_charging": {
+        "name": "Premor polnjenja"
+      },
+      "stop_charging": {
+        "name": "Ustavi polnjenje"
+      }
     }
   },
   "exceptions": {
@@ -218,6 +241,18 @@
     },
     "wrong_charger": {
       "message": "Na naslovu {host} odgovarja druga polnilnica. Naslov spremenite z možnostjo Ponovno nastavi."
+    },
+    "value_out_of_range": {
+      "message": "Vrednost ni dovoljena: {error}"
+    },
+    "setpoint_too_high": {
+      "message": "Polnilnica je zavrnila omejitev toka kot previsoko: {error}"
+    },
+    "command_refused": {
+      "message": "Polnilnica je zavrnila ukaz: {error}"
+    },
+    "command_failed": {
+      "message": "Ukaza ni bilo mogoče poslati polnilnici: {error}"
     }
   },
   "device": {

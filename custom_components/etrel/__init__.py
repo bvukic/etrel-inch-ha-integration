@@ -13,7 +13,12 @@ from .coordinator import EtrelConfigEntry, EtrelCoordinator
 from .entity import charger_device, device_keys
 from .etrel_modbus import EtrelClient
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.NUMBER,
+    Platform.SENSOR,
+]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: EtrelConfigEntry) -> bool:

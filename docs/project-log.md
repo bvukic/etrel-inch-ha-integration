@@ -50,3 +50,13 @@ A short diary of the project, newest entry last.
 - The building meter's total agreed with the SolarEdge meter within half a percent. Its phases come in reverse order, as noted before, so the phase mapping was set in the options: the Etrel meter's L1, L2 and L3 are installation phases 3, 2 and 1. After that, each phase matched SolarEdge's A, B and C.
 - Noted for publishing: the integration has no logo yet, so Home Assistant shows "icon not available".
 - The manual install command is in the developer guide.
+
+## 5 December 2026: milestone 4, control, written and tested on a simulated charger
+
+- The first real charging session was watched in Home Assistant. The car charged for about 40 seconds at 5 kW, then the charger paused it, because the house alone drew 16.4 A on phase A, above the 15 A building limit. The user decided to keep the 15 A limit, because going over the agreed 11 kW is expensive.
+- The cluster current and power sensors stayed at zero, even during those 40 seconds of charging. What these registers report is checked in the live tests.
+- Read Etrel's write registers: stop, pause, departure time, current setpoint and its release, power setpoint and its release per connector, and the household limit per phase on port 503. A current setpoint must be 6 to 32 A, and the charger rounds it to whole amperes. Error code 12 means the setpoint is too high.
+- Added writes to the transport and command methods to the client. The client refuses values outside the limits before anything is sent.
+- Added the control entities: a current limit per connector, buttons to release the limit, pause and stop, and a household limit per phase on the cluster master. They exist only when "Allow control" is on in the options, which is off by default. The highest household limit is a separate option, 25 A by default.
+- Version 0.2.0. All 157 tests pass, with linting and strict type checking.
+- Nothing has been written to a real charger yet. The live tests wait for the user's go-ahead, while someone is at home.

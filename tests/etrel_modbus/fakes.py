@@ -33,6 +33,9 @@ class FakeTransport:
         self.registers = registers
         self.unreachable_ports: set[Port] = set()
         self.requests: list[tuple[Port, int, int]] = []
+        self.writes: list[tuple[Port, int, list[int]]] = []
+        self.write_error: int | None = None
+        """When set, every write is answered with this Modbus exception code."""
         self.closed = False
 
     @classmethod
@@ -72,6 +75,13 @@ class FakeTransport:
         if any(address + offset not in port_map for offset in range(count)):
             raise EtrelExceptionResponse(EtrelExceptionResponse.ILLEGAL_DATA_ADDRESS)
         return [port_map[address + offset] for offset in range(count)]
+
+    async def write_registers(self, port: Port, address: int, values: list[int]) -> None:
+        if port in self.unreachable_ports:
+            raise EtrelConnectionError(f"port {port} unreachable")
+        if self.write_error is not None:
+            raise EtrelExceptionResponse(self.write_error)
+        self.writes.append((port, address, list(values)))
 
     async def close(self) -> None:
         self.closed = True

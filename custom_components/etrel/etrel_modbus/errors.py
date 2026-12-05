@@ -24,6 +24,8 @@ class EtrelExceptionResponse(EtrelProtocolError):
     ILLEGAL_DATA_ADDRESS = 2
     ILLEGAL_DATA_VALUE = 3
     SERVER_DEVICE_FAILURE = 4
+    SETPOINT_TOO_HIGH = 12
+    """Etrel's own code: the current setpoint is above what the charger allows."""
 
     def __init__(self, code: int) -> None:
         """Store the Modbus exception code."""
@@ -34,3 +36,8 @@ class EtrelExceptionResponse(EtrelProtocolError):
     def is_illegal_address(self) -> bool:
         """Return whether the charger does not know the requested registers."""
         return self.code == self.ILLEGAL_DATA_ADDRESS
+
+    @property
+    def is_setpoint_too_high(self) -> bool:
+        """Return whether the charger rejected a current setpoint as too high."""
+        return self.code == self.SETPOINT_TOO_HIGH

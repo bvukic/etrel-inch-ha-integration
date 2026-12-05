@@ -42,11 +42,20 @@ def well_behaved(transaction_id: int, unit_id: int, address: int, count: int) ->
     return frame(transaction_id, unit_id, registers_answer(counting(address, count)))
 
 
+WRITE = 0x10
+
+
+def write_echo(transaction_id: int, unit_id: int, address: int, count: int) -> bytes:
+    return frame(transaction_id, unit_id, struct.pack(">BHH", WRITE, address, count))
+
+
 class FakeModbusServer:
     """Answers function code 4 requests using a replaceable responder."""
 
     def __init__(self) -> None:
         self.responder: Responder = well_behaved
+        self.write_responder: Responder = write_echo
+        self.writes: list[tuple[int, list[int]]] = []
         self.connections = 0
         self.requests: list[tuple[int, int, int]] = []
         self.drop_after_answer = False
@@ -60,9 +69,14 @@ class FakeModbusServer:
                 header = await reader.readexactly(HEADER.size)
                 transaction_id, _, length, unit_id = HEADER.unpack(header)
                 pdu = await reader.readexactly(length - 1)
-                _, address, count = struct.unpack(">BHH", pdu)
+                function, address, count = struct.unpack(">BHH", pdu[:5])
                 self.requests.append((unit_id, address, count))
-                answer = self.responder(transaction_id, unit_id, address, count)
+                if function == WRITE:
+                    values = list(struct.unpack(f">{count}H", pdu[6:]))
+                    self.writes.append((address, values))
+                    answer = self.write_responder(transaction_id, unit_id, address, count)
+                else:
+                    answer = self.responder(transaction_id, unit_id, address, count)
                 if answer is not None:
                     writer.write(answer)
                     await writer.drain()
@@ -203,3 +217,38 @@ async def test_invalid_requests_are_rejected_before_sending(address: int, count:
 
 def test_host_property() -> None:
     assert ModbusTcpTransport("192.0.2.1").host == "192.0.2.1"
+
+
+async def test_write_sends_function_16_and_checks_the_echo() -> None:
+    async with serving() as (server, transport):
+        await transport.write_registers(Port.CHARGER, 8, [0x4120, 0x0000])
+
+    assert server.writes == [(8, [0x4120, 0x0000])]
+
+
+async def test_write_exception_is_raised() -> None:
+    async with serving() as (server, transport):
+        server.write_responder = lambda tid, unit, _a, _c: frame(tid, unit, bytes([0x90, 12]))
+
+        with pytest.raises(EtrelExceptionResponse) as caught:
+            await transport.write_registers(Port.CHARGER, 8, [0x4200, 0])
+
+    assert caught.value.is_setpoint_too_high
+
+
+async def test_wrong_write_echo_is_a_protocol_error() -> None:
+    async with serving() as (server, transport):
+        server.write_responder = lambda tid, unit, a, c: write_echo(tid, unit, a + 1, c)
+
+        with pytest.raises(EtrelProtocolError, match="write"):
+            await transport.write_registers(Port.CHARGER, 8, [1, 2])
+
+
+@pytest.mark.parametrize(
+    ("address", "values"), [(0, []), (0, [0] * 124), (65535, [1, 2]), (0, [70000])]
+)
+async def test_invalid_writes_are_rejected_before_sending(address: int, values: list[int]) -> None:
+    transport = ModbusTcpTransport("127.0.0.1")
+
+    with pytest.raises(ValueError, match=r"out of range|count must be|values must be"):
+        await transport.write_registers(Port.CHARGER, address, values)

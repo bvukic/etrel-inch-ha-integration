@@ -2,7 +2,7 @@
 
 A Home Assistant custom integration for Etrel INCH, INCH Pro and INCH Duo EV chargers. It talks to the charger directly over Modbus TCP on your local network, with no cloud.
 
-Status: in development. The read-only version works and can be tried by hand. It reads the charger but cannot control it yet.
+Status: in development. Reading works and can be tried by hand. Control is written and tested against a simulated charger, but not yet on a real one.
 
 ## Trying it out
 
@@ -13,6 +13,14 @@ Status: in development. The read-only version works and can be tried by hand. It
 5. Add each charger on its own. A charger whose readings you do not trust can simply be left out.
 
 The options of each charger set the poll interval, the model, whether to read the building meter, and the phase mapping, for when the charger's meter calls phases differently from your other meters.
+
+### Control
+
+Control is off until you switch on "Allow control" in a charger's options. Then each connector gets a "Current limit" from 6 A up to the installer's maximum, and the buttons "Release current limit", "Pause charging" and "Stop charging". The cluster master also gets a "Household limit" per phase, which its own power management keeps the whole building under. The option "Highest household limit" caps that limit; set it to your main fuse or lower.
+
+The charger does not report its setpoints back, so a limit shows the last value Home Assistant sent. The sensor "Target current" shows what the charger actually uses.
+
+If Home Assistant controls the current, also set the charger's Modbus watchdog, as described in [Preparing the charger](docs/charger-setup.md), so the charger falls back to a safe current if Home Assistant stops.
 
 ## Planned features
 

@@ -14,8 +14,10 @@ from .etrel_modbus import (
     ChargerDescription,
     ChargerIdentity,
     ChargerSnapshot,
+    ConnectorSettings,
     EtrelClient,
     EtrelError,
+    Phase,
 )
 from .settings import ChargerSettings
 
@@ -39,6 +41,13 @@ class EtrelCoordinator(DataUpdateCoordinator[ChargerSnapshot]):
         self._description: ChargerDescription | None = None
         self.charger_device_id: str | None = None
         """The charger's device registry ID, set once the device is registered."""
+        self.current_limits: dict[int, float | None] = {}
+        """The last current limit Home Assistant sent per connector; None once released.
+
+        The charger does not report its setpoint, so this is what the number entities show.
+        """
+        self.household_limits: dict[Phase, float | None] = {}
+        """The last household limit Home Assistant sent, per installation phase."""
 
     @property
     def description(self) -> ChargerDescription:
@@ -61,6 +70,13 @@ class EtrelCoordinator(DataUpdateCoordinator[ChargerSnapshot]):
     def connectors(self) -> tuple[int, ...]:
         """Return the connector numbers that are read, after the user's model choice."""
         return self.settings.connectors(self.identity)
+
+    def connector_settings(self, connector: int) -> ConnectorSettings | None:
+        """Return the installer settings of a connector, if they were read."""
+        for settings in self.description.connectors:
+            if settings.connector == connector:
+                return settings
+        return None
 
     async def _async_setup(self) -> None:
         """Find out what the charger is, once, before the first poll."""
