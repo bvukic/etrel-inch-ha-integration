@@ -41,3 +41,12 @@ A short diary of the project, newest entry last.
 - Added an optional live test that runs the real set-up wizard against a real charger, read-only. It passed against both chargers. The garage charger gave 45 entities and the building meter. The outside charger gave 30 entities, and its "Current without a car" problem sensor was on, with 11.5 A on L3.
 - New finding: the outside charger's lifetime counter grew by about 3 kWh during the day with no car connected. So the phantom current is counted as charged energy, which confirms that this charger's energy figures cannot be trusted.
 - Still to do for this milestone: install the integration on the production Home Assistant, with the garage charger only.
+
+## 5 December 2026: installed on the production Home Assistant
+
+- Installed version 0.1.0 on the production Home Assistant 2026.12.0, after a Proxmox snapshot of its virtual machine. The configuration check passed, and the restart logged only the usual note that a custom integration is in use.
+- Added only the garage charger, named Garage charger. The outside charger stays out because of its phantom current.
+- Home Assistant shows two devices, Garage charger with 30 entities and Garage charger building meter with 15.
+- The building meter's total agreed with the SolarEdge meter within half a percent. Its phases come in reverse order, as noted before, so the phase mapping was set in the options: the Etrel meter's L1, L2 and L3 are installation phases 3, 2 and 1. After that, each phase matched SolarEdge's A, B and C.
+- Noted for publishing: the integration has no logo yet, so Home Assistant shows "icon not available".
+- The manual install command is in the developer guide.

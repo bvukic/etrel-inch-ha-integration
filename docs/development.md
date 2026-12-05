@@ -83,6 +83,16 @@ Home Assistant reserves the states "unknown" and "unavailable". So a connector t
 ETREL_LIVE_HOST=192.0.2.10 pytest tests/test_live.py -s
 ```
 
+## Installing on a Home Assistant OS machine by hand
+
+Until the integration is in the Marketplace, copy the folder into Home Assistant's configuration and restart. On a Home Assistant OS virtual machine on Proxmox, the guest agent can do it from the Mac in one command. Replace `pve2` with your Proxmox host and `116` with the VM number:
+
+```bash
+COPYFILE_DISABLE=1 tar czf - --exclude __pycache__ --exclude '.*' -C custom_components etrel | ssh pve2 "qm guest exec 116 --pass-stdin 1 -- docker exec -i homeassistant sh -c 'tar xzf - -C /config/custom_components && chown -R root:root /config/custom_components/etrel'"
+```
+
+Then check the configuration and restart Home Assistant, for example in Settings, System, Restart, or with `ha core check` and `ha core restart` in the Home Assistant command line.
+
 ## Versions
 
 - Python 3.14, as required by Home Assistant 2026.12.
