@@ -1,0 +1,23 @@
+# Etrel's own scripts, register sheets and firmware: private, never published
+reference/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Editors and OS
+.DS_Store
+.idea/
+
+# Local Home Assistant run inside the Dev Container
+config/

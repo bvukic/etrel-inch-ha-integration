@@ -1,0 +1,7 @@
+# Development and test tools. Installed by the Dev Container.
+# pytest-homeassistant-custom-component brings a matching Home Assistant and pytest.
+# Version 0.13.375 pins Home Assistant 2026.10.4, the newest it offers in December 2026.
+pytest-homeassistant-custom-component==0.13.375
+pytest-cov==7.1.0
+ruff==0.17.6
+mypy==2.4.1

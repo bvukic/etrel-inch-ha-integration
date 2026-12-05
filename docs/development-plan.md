@@ -1,0 +1,58 @@
+# Development plan
+
+Agreed on 5 December 2026.
+
+## Goals
+
+- A generic Home Assistant integration for Etrel INCH, INCH Pro and INCH Duo chargers, over local Modbus TCP.
+- The charger model is detected from the number of connectors, and the user can override it.
+- The household energy meter is optional: found automatically, chosen by the user, or switched off.
+- Meter phases can be mapped to installation phases and renamed, because meters in one house often disagree about phase names.
+- Control of the charger is possible but switched off by default.
+- It works together with other meters in Home Assistant, such as a solar inverter, by letting the user pick their sensors.
+
+## Architecture
+
+There are two layers. The bottom layer knows Modbus and Etrel but nothing about Home Assistant. The top layer knows Home Assistant but no register addresses.
+
+### Layer 1: the client library
+
+It lives in `custom_components/etrel/etrel_modbus/`, with no Home Assistant imports, so it could later become its own PyPI package.
+
+- `models.py`: frozen dataclasses and enums, like Java records and enums. Connector status, phase values, charger identity, connector state, meter reading, and one complete snapshot per poll.
+- `registers.py`: the register map as typed constants. The second connector of a Duo is offset by 100.
+- `codec.py`: conversion between raw 16-bit registers and floats, 64-bit integers and strings.
+- `client.py`: `EtrelClient`, the service class. One connection to port 502 for the connectors and one to port 503 for the meter and cluster. Writes check their limits: never below 6 A, never above the installer maximum.
+- `errors.py`: the exception classes.
+
+### Layer 2: the Home Assistant integration
+
+- Config flow: enter the address. The flow reads the serial number, finds the connectors and checks for a meter on port 503. Options: poll interval, control on or off, phase mapping, and optional external grid and solar sensors.
+- Coordinator: polls the charger and hands one typed snapshot to all entities.
+- Devices: one per charger, one per connector, and one for the meter when present.
+- Sensors: status, currents, voltages, power, session energy, lifetime energy, charging mode, and the meter's grid power, signed and as separate import and export values. Phase currents get a sign from their phase's power.
+- Control entities, only when control is on: the car's current limit, release, pause, stop, and the household current limit per phase through the cluster limit registers.
+- Diagnostics: a downloadable dump of the raw registers with the serial number hidden.
+- English and Slovenian translations.
+
+### Outside the integration
+
+- A solar-surplus blueprint, shipped in this repository, that sets each car's current from grid and solar sensors the user picks.
+- Tariff-specific logic, such as Slovenian agreed power per time block, belongs in the user's own Home Assistant configuration.
+
+## Test strategy
+
+- Tests mirror the code folders, like a Maven project.
+- The library is tested with register recordings from real chargers and with fake readers, without a network.
+- The Home Assistant layer is tested with pytest-homeassistant-custom-component.
+- Writes to real chargers happen only with the owner's go-ahead, while someone is present.
+- Continuous integration on GitHub, once published: hassfest, HACS validation, Ruff, mypy and pytest.
+
+## Milestones
+
+1. Set-up: repository, Dev Container, tooling, project log and register recordings. Done on 5 December 2026.
+2. Client library: models, codec and client, read-only, with tests.
+3. Home Assistant integration, read-only: config flow, coordinator, sensors, meter device, diagnostics and translations.
+4. Control: car current, release, pause, stop and the household limit, switched off by default. Includes checking which current values firmware 7.1.1 accepts, and whether the charger's overload protection treats solar export as extra room.
+5. Solar surplus: external sensor options and the blueprint, tested on a sunny day.
+6. Publishing: README, HACS checks, first GitHub release, then a request to join the Marketplace default list.

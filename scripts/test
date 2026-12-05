@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Runs the tests with a coverage report. Extra arguments go to pytest.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+pytest --cov=tools --cov-report=term-missing "$@"

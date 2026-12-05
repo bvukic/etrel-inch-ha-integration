@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Starts a local Home Assistant inside the Dev Container on port 8123,
+# with this repository's custom_components folder loaded.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p config
+if [[ ! -f config/configuration.yaml ]]; then
+  printf 'default_config:\nlogger:\n  default: info\n  logs:\n    custom_components.etrel: debug\n' > config/configuration.yaml
+fi
+export PYTHONPATH="${PYTHONPATH:-}:${PWD}"
+hass --config "${PWD}/config" --debug

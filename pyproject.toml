@@ -1,0 +1,52 @@
+[project]
+name = "etrel-inch-ha-integration"
+version = "0.0.0"
+description = "Home Assistant integration for Etrel INCH and INCH Duo EV chargers over local Modbus TCP"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14.2"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--strict-markers"
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unreachable = true
+show_error_codes = true
+# custom_components is added here in milestone 2, when the integration exists.
+files = ["tools", "tests"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # import sorting
+    "B",    # bugbear: likely bugs
+    "UP",   # pyupgrade: modern syntax
+    "SIM",  # simplifications
+    "RUF",  # ruff's own rules
+    "ANN",  # type annotations everywhere
+    "D",    # docstrings
+    "PT",   # pytest style
+    "ASYNC" # async pitfalls
+]
+ignore = [
+    "D203", # one blank line before class docstring (conflicts with D211)
+    "D213", # multi-line summary on second line (conflicts with D212)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+
+[tool.ruff.format]
+quote-style = "double"

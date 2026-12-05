@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Installs the development tools. The Dev Container runs this once after it is created.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 -m pip install --upgrade pip
+python3 -m pip install -r requirements_dev.txt
