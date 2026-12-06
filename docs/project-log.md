@@ -176,3 +176,10 @@ Trying to resume a Modbus pause, with about 10 A of room:
 - Requirements from the 7.1.2 page: the charger must already run system 5.0.9 and application 5.4.1 or newer, all chargers in a power cluster must run 7.1.2 for clustering to work, and SOAP 1.6 is no longer supported. The download is about 65 MB.
 - For comparison, the 7.1.1 notes, released 23 January 2026, mention "enhanced power management accuracy, communication reliability, and load balancing". That is the version these chargers run and the integration is tested with.
 - Conclusion: nothing public shows that 7.1.2 changes the behaviour seen today. An upgrade would need both chargers upgraded together and the live tests repeated. Asking Etrel support is the only way to learn more.
+
+## 6 December 2026: getting ready to publish on GitHub
+
+- The integration will be published as bvukic/etrel-inch-ha-integration on GitHub. A new SSH key for GitHub was made on the Mac and added to the GitHub account, and the login test works.
+- GitHub's email privacy is on, so commits must use the private noreply address. Nothing had been pushed yet, so all 18 earlier commits were rewritten to that address. Their content did not change, only the email on them, so their commit IDs are new. The repository now commits with the noreply address too.
+- The manifest now names bvukic as the code owner, and links to the GitHub repository for documentation and to its issues page for bug reports.
+- Not done yet: creating the GitHub repository, the first push, the checks for Home Assistant and HACS on GitHub, a logo, and the first release.
