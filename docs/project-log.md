@@ -81,3 +81,14 @@ The car was connected, but the house already drew about 7 to 8.5 kW, with 12 to 
 - Household limit: the charger accepted 14 A on all three phases, and then 15 A again, so the building limit is back where it was. Home Assistant refused 16 A, above the highest household limit option.
 - Not tested yet: whether the car follows a current limit while charging, pause and how charging resumes, and stop. These need the house load low enough for the car to charge.
 - A test script first showed the household limits as unknown after setting them. That was the script reading an old copy of Home Assistant's states, not a bug.
+
+## 6 December 2026: the car follows the current limit
+
+- To make room, the heat pump was switched off for about three minutes through the MELCloud integration, with the user's agreement. The house dropped from 6.4 kW to 0.8 kW, and the charger started charging within about 30 seconds.
+- The charger offered 8 A per phase and the car drew 7.5 A, about 5 kW, although power management allowed about 12 A. So the 8 A comes from the car or its charging settings, not from the building limit. The "Car maximum current" sensor shows 7.76 A. The car may be set to a reduced charging current.
+- Current limit 6 A: the target current changed at once, and within ten seconds the car drew 5.7 A per phase, 3.8 kW.
+- Current limit 7 A: the target became 7 A, and the car drew 6.3 A, 4.2 kW.
+- Release current limit: the target returned to 8 A, and within ten seconds the car drew 7.5 A again.
+- So a current limit takes effect within one poll interval, both down and back up. Firmware 7.1.1 handles whole values between 6 and 32 A.
+- The heat pump was switched back on, and its zone modes, heating curve and hot water settings were unchanged.
+- Still not tested: pause, how charging resumes, and stop.
