@@ -131,3 +131,22 @@ The user signed in to the garage charger's web interface, and the settings, even
 - The cluster current limit now needs only port 503, not a building meter, because a cluster without a meter has the same limit.
 - The README now says what the commands do on firmware 7.1.1, including that a pause cannot be resumed over Modbus.
 - All 159 tests pass, with linting and strict type checking.
+
+## 6 December 2026: how a session starts, and trying to resume a pause
+
+The car stayed plugged in after the morning's stop, so the connector was still "finishing". The web interface's remote start was refused with "Start transaction failed with status Rejected": remote start cannot restart a stopped session while the car stays plugged in. The user then unplugged and replugged the car once, with only a dryer running. The web interface's power management cluster status was followed every few seconds.
+
+How a session starts, as seen in the cluster status:
+
+- For about 40 seconds the state is "MeasuringMaxCurrent". The charger lets the car draw what it wants, up to the car's reported 16 A, to measure its real maximum. Here the car drew 7.7 A. The cluster setpoint is 16 A and the target 0.
+- Then the state becomes "Charging", with the measured maximum, 8 A. Power management first set the setpoint to 0, which paused charging for about 25 seconds, and then set it to 8 A. The car charged at 7.5 A.
+- So during the first 40 seconds of every session, the building limit is not applied. This is the likely cause of the morning's overload: that session was started seconds after the previous one, while the house was already near the limit. It is not proven why that session stayed unlimited for more than two minutes.
+
+Trying to resume a Modbus pause, with about 10 A of room:
+
+- The Modbus pause set the cluster setpoint to 0, and the car stopped within ten seconds. The session status is "SuspendedByEvse".
+- The power management's own planned departure follows the current time, both before and after the pause, so it does not explain the pause.
+- A departure time two hours ahead, sent through the web interface's own request, was accepted: the session showed the new time. Charging did not resume.
+- The charging mode was sent as Fast, then Smart and Fast again, as the web interface's dialog does. Charging did not resume.
+- A departure time two hours ahead, sent through Modbus register 4, was accepted too. Charging did not resume.
+- Conclusion: on firmware 7.1.1, a Modbus pause holds until the session ends. Only a replug, after a stop, starts charging again. Home Assistant should never pause for solar or tariff control. It should lower the current limit to 6 A, or stop when the car must not charge at all.
