@@ -60,3 +60,11 @@ A short diary of the project, newest entry last.
 - Added the control entities: a current limit per connector, buttons to release the limit, pause and stop, and a household limit per phase on the cluster master. They exist only when "Allow control" is on in the options, which is off by default. The highest household limit is a separate option, 25 A by default.
 - Version 0.2.0. All 157 tests pass, with linting and strict type checking.
 - Nothing has been written to a real charger yet. The live tests wait for the user's go-ahead, while someone is at home.
+
+## 5 and 6 December 2026: the first full charging session, and version 0.2.0 installed
+
+- In the evening, once the house load dropped, the charger offered the car 8 A per phase, the room left under the 15 A building limit. The car charged at about 5 kW for most of an hour. Then the car paused by itself at its own 90 percent charge limit, after 4.8 kWh. Power management behaved as intended.
+- The cluster current and power sensors work. They report the car's current and power while it charges, and drop to zero when it stops. They read zero earlier only because the car was not charging.
+- On 6 December, version 0.2.0 was installed on the production Home Assistant. The configuration check and restart passed, and all read-only entities came back.
+- "Allow control" was switched on for the garage charger, with the highest household limit set to 15 A. The control entities exist and show unknown, because nothing has been written to the charger yet.
+- Home Assistant 2026.12 warns that the integration unpacks a DeviceInfo when it registers the charger device. This stops working in Home Assistant 2027.12. The fix needs DeviceInfo's new as_dict method, which the test version 2026.10 does not have yet, so it waits for the next test pin update.
