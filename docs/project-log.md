@@ -69,3 +69,15 @@ A short diary of the project, newest entry last.
 - "Allow control" was switched on for the garage charger, with the highest household limit set to 15 A. The control entities exist and show unknown, because nothing has been written to the charger yet.
 - Note on the numbers in this log: the 15 A per phase limit is this building's own setting, chosen for its 11 kW agreed power, and the 20 A connector maximum is this installer's choice. An INCH Pro supports up to 32 A per phase, and other users may set higher limits. The integration takes its limits from each charger and from the options, never from these values.
 - Home Assistant 2026.12 warns that the integration unpacks a DeviceInfo when it registers the charger device. This stops working in Home Assistant 2027.12. The fix needs DeviceInfo's new as_dict method, which the test version 2026.10 does not have yet, so it waits for the next test pin update.
+
+## 6 December 2026: first live control tests on the garage charger
+
+The car was connected, but the house already drew about 7 to 8.5 kW, with 12 to 14 A per phase. Under the building's 15 A limit that left only about 1 A, so the charger kept charging paused throughout. The tests therefore checked what the charger accepts, and whether a Modbus setpoint overrides power management.
+
+- Current limit: the charger accepted 7, 10, 13 and 16 A without an error. So firmware 7.1.1 accepts whole values between 6 and 32 A, not only 6 and 32 A as a forum post claimed. Whether the car follows them still has to be seen while it charges.
+- A current limit does not override power management. With the limit at 7 A for about 80 seconds, and then at 10, 13 and 16 A, the charger stayed paused, because the building limit left no room. This is the safe behaviour: Home Assistant can only lower the car's current below what power management allows.
+- Home Assistant refused 25 A, above the connector's 20 A maximum, with a clear validation message, before anything was sent.
+- Release current limit was accepted, and the limit entity went back to unknown.
+- Household limit: the charger accepted 14 A on all three phases, and then 15 A again, so the building limit is back where it was. Home Assistant refused 16 A, above the highest household limit option.
+- Not tested yet: whether the car follows a current limit while charging, pause and how charging resumes, and stop. These need the house load low enough for the car to charge.
+- A test script first showed the household limits as unknown after setting them. That was the script reading an old copy of Home Assistant's states, not a bug.
