@@ -150,3 +150,13 @@ Trying to resume a Modbus pause, with about 10 A of room:
 - The charging mode was sent as Fast, then Smart and Fast again, as the web interface's dialog does. Charging did not resume.
 - A departure time two hours ahead, sent through Modbus register 4, was accepted too. Charging did not resume.
 - Conclusion: on firmware 7.1.1, a Modbus pause holds until the session ends. Only a replug, after a stop, starts charging again. Home Assistant should never pause for solar or tariff control. It should lower the current limit to 6 A, or stop when the car must not charge at all.
+
+## 6 December 2026: Etrel's register list version 6.0
+
+- Etrel's knowledge base page "Modbus Communication with INCH products" now links a newer register list, version 6.0 from July 2025, attached on 13 August 2025. It was downloaded into the git-ignored reference folder. Etrel says all its registers need firmware 7.1.1. The list we used before turned out to be the October 2022 version.
+- The write commands are exactly the same as before: stop, pause, departure time, current setpoint and its cancel, power setpoint and its cancel, set time, restart, and the cluster limit per phase. There is no resume command. This confirms that a pause cannot be undone over Modbus.
+- New read registers: the lifetime meter at 48 and the charging mode at 53, which this integration already reads from Etrel's scripts, and the RFID card used for the last session at 54, ten registers long.
+- The connector status names changed: 2 is "preparing", 3 "waiting for the car", 7 "finishing", 8 "faulted", and 11 "reserved" is new. The integration reads 11 as unknown for now.
+- The phase count values at 1023 are now documented as 0 for three phases, 1 for single phase on L1 and 2 for single phase on L2.
+- The page also states that a current setpoint cannot be set during the first 45 seconds of a session, while the charger works out the car's minimum and maximum current. This matches the measuring phase seen today.
+- Possible follow-ups: the RFID register, the "reserved" status, and checking the phase count values against both chargers.
