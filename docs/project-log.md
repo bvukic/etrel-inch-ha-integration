@@ -101,3 +101,12 @@ The car was connected, but the house already drew about 7 to 8.5 kW, with 12 to 
 - So Etrel's Modbus registers offer no way to resume a paused session. Automations should lower the current to 6 A instead of pausing, unless the session may stay paused until the car is replugged. The user documentation must say this before publishing.
 - Stop: the status became "charging ended" within twenty seconds, the session timer stopped, and the car stayed connected. With no session, the target current shows the connector's maximum, 20 A.
 - Pause and stop look the same in the "Status" sensor as the charger's own pauses, so Home Assistant cannot tell who paused a session.
+
+## 6 December 2026: a session that ignored the building limit
+
+- About five and a half minutes after the Modbus stop, while the car was still plugged in, charging started again by itself. Power management paused it after 40 seconds, because the heat pump and an air fryer left no room.
+- The user then unplugged and replugged the car. The new session started with a target current of 20 A, the connector's maximum, and power management did not limit it. The car drew its own maximum of 7.7 A per phase for more than two minutes, while phase 1 of the building reached 27 to 28 A and the building drew 14.9 kW. That is above the 15 A building limit, the 25 A main fuse and the 11 kW agreed power.
+- The Modbus pause was accepted but had no effect in this session. The Modbus stop ended it within ten seconds, and the building fell back to about 20 A on phase 1.
+- Etrel's register list names registers 2000, 2002 and 2004 on port 503 "Cluster set limit", not household limit. This project wrote 14 A and then 15 A to them at 11:55. Power management still worked afterwards, at 12:13 and 12:21. So the cause is not yet known. Candidates: the Modbus cluster limit replaces the Load Guard calculation for new sessions, the Modbus pause or stop leaves a state behind, or the session after a replug starts without power management.
+- Until the cause is known, the household limit entities must not be used, and the car should stay unplugged when the house load is high.
+- Etrel's register list has no resume or start command. The charger's web interface may have them through its own web API, which can be studied by watching the web interface's network requests.
