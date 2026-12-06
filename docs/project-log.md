@@ -214,3 +214,10 @@ Trying to resume a Modbus pause, with about 10 A of room:
 - The current limit and the cluster current limits show unknown after a restart, as before, because the charger does not report its setpoints back.
 - The only warning in the log is the known DeviceInfo deprecation, which stops working in Home Assistant 2027.12. It now points to our issue tracker.
 - The README now describes both the Marketplace and HACS. The Marketplace shows the README of the installed release, so users see the new wording only from the next release.
+
+## 6 December 2026: request to join the HACS default list
+
+- The default list is still the hacs/default repository on GitHub. The Marketplace built into Home Assistant 2026.12 reads its catalog from there, so a listing reaches both the Marketplace and HACS.
+- The fork bvukic/default was made, and the pull request "Adds new integration [bvukic/etrel-inch-ha-integration]" is open as hacs/default number 15772. It adds one line to the integration list, in alphabetical order, links release 0.2.2 and the passing HACS and hassfest runs, and allows edits by maintainers.
+- HACS's real checks, such as owner, releases, hassfest and the HACS action, only run once the pull request has the label "New default repository". Until then they show as skipped, and the label check fails. Many other open requests wait in the same state. There are about 700 open requests, so the review can take a long time.
+- HACS asks people not to request reviews, so none was requested. After the merge, the fork can be deleted.
