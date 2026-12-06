@@ -2,7 +2,7 @@
 
 A Home Assistant custom integration for Etrel INCH, INCH Pro and INCH Duo EV chargers. It talks to the charger directly over Modbus TCP on your local network, with no cloud.
 
-Status: in development. Reading and control work, and both were tested on a real INCH Pro with firmware 7.1.1. The integration is not yet in HACS.
+Status: first release, 0.2.2. Reading and control work, and both were tested on a real INCH Pro with firmware 7.1.1. You can install it through HACS as a custom repository. It is not yet in HACS's default list.
 
 ## Firmware
 
@@ -17,13 +17,35 @@ Before you install the integration, check your charger's firmware in its web int
 
 Every charger in a power cluster must run the same firmware, or clustering does not work correctly. Upgrade all chargers in a cluster together.
 
-## Trying it out
+## Installing
 
-1. Switch on Modbus TCP in the charger's web interface, as described in [Preparing the charger](docs/charger-setup.md).
-2. Copy the folder `custom_components/etrel` into the `custom_components` folder of your Home Assistant configuration, and restart Home Assistant.
-3. Go to Settings, Devices and services, Add integration, and choose Etrel EV Charger.
-4. Enter the charger's address. Home Assistant reads the charger and shows what it found. Give the charger a name, such as Garage charger, because entity IDs are made from it.
-5. Add each charger on its own. A charger whose readings you do not trust can simply be left out.
+First switch on Modbus TCP in the charger's web interface, as described in [Preparing the charger](docs/charger-setup.md).
+
+### With HACS
+
+This is the easiest way, and HACS tells you when a new version is out.
+
+[![Open this repository in HACS in your Home Assistant.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bvukic&repository=etrel-inch-ha-integration&category=integration)
+
+The button above opens this repository in HACS in your own Home Assistant. Without the button:
+
+1. Open HACS in Home Assistant.
+2. Open the menu with three dots in the top right corner, and choose Custom repositories.
+3. Enter the repository address `https://github.com/bvukic/etrel-inch-ha-integration`, choose the type Integration, and choose Add.
+4. Search HACS for Etrel EV Charger, open it, and choose Download.
+5. Restart Home Assistant.
+
+### By hand
+
+1. Download the latest release from the [releases page](https://github.com/bvukic/etrel-inch-ha-integration/releases).
+2. Copy the folder `custom_components/etrel` into the `custom_components` folder of your Home Assistant configuration.
+3. Restart Home Assistant.
+
+## Adding a charger
+
+1. Go to Settings, Devices and services, Add integration, and choose Etrel EV Charger.
+2. Enter the charger's address. Home Assistant reads the charger and shows what it found. Give the charger a name, such as Garage charger, because entity IDs are made from it.
+3. Add each charger on its own. A charger whose readings you do not trust can simply be left out.
 
 The options of each charger set the poll interval, the model, whether to read the building meter, and the phase mapping, for when the charger's meter calls phases differently from your other meters.
 
@@ -49,12 +71,17 @@ What the commands do, as tested on firmware 7.1.1:
 
 If Home Assistant controls the current, also set the charger's Modbus watchdog, as described in [Preparing the charger](docs/charger-setup.md), so the charger falls back to a safe current if Home Assistant stops.
 
-## Planned features
+## Features
 
-- Automatic detection of INCH Pro (one connector) and INCH Duo (two connectors).
+In release 0.2.2:
+
+- Automatic detection of INCH Pro (one connector) and INCH Duo (two connectors). The INCH Duo has not been tested on a real charger yet.
 - Live charging data per connector: status, current, voltage, power and session energy.
 - The household energy meter connected to the charger, such as the Etrel Load Guard, when present.
 - Optional control: the car's charging current, pause, stop, and the cluster current limit. Control is off until you switch it on.
+
+Planned:
+
 - A blueprint for charging from solar surplus, using any grid and solar sensors you already have in Home Assistant.
 
 ## Documentation

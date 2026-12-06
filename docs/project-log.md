@@ -198,3 +198,10 @@ Trying to resume a Modbus pause, with about 10 A of room:
 - The GitHub repository now has five topics: home-assistant, hacs, etrel, ev-charger and modbus. After that, and with the EV charging category pushed, the HACS check passed 9 of its 10 checks. Only the brand icon was missing.
 - The new icon is our own flat drawing of an INCH charger, based on the shape of the charger picture on its login page: a tall dark box with rounded corners, a slanted pill-shaped front panel, and a green lightning bolt. It copies no Etrel picture or logo.
 - The icons are in custom_components/etrel/brand: icon.png at 256 pixels, icon@2x.png at 512 pixels, and lighter dark_ versions for dark backgrounds. The script tools/brand_icons.py draws them, so they can be changed and redrawn.
+
+## 6 December 2026: release 0.2.2 and the HACS install steps
+
+- Release 0.2.2 is published on GitHub, the first public release. Its tag 0.2.2 points to the commit with the brand icons. Both GitHub checks, Home Assistant's and HACS's, pass for it.
+- The README now explains how to install the integration through HACS as a custom repository, with a button that opens the repository in HACS in your own Home Assistant, and how to install it by hand from the releases page.
+- The README's feature list now separates what release 0.2.2 has from what is planned, and says that the INCH Duo has not been tested on a real charger yet.
+- Next: ask HACS to add the integration to its default list.
