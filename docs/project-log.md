@@ -192,3 +192,9 @@ Trying to resume a Modbus pause, with about 10 A of room:
 - The HACS action passes 8 of its 10 checks. Two fail: the repository has no topics on GitHub, and there is no brand icon yet. HACS looks for the icon at custom_components/etrel/brand/icon.png, and otherwise in Home Assistant's brands repository.
 - HACS also warned that the manifest had no category. The manifest now lists the category "energy.ev_charging", the EV charging part of Home Assistant's energy category. All 160 tests still pass.
 - HACS will also want a full GitHub release, not only a tag, before the integration can join its default list.
+
+## 6 December 2026: topics and our own brand icon
+
+- The GitHub repository now has five topics: home-assistant, hacs, etrel, ev-charger and modbus. After that, and with the EV charging category pushed, the HACS check passed 9 of its 10 checks. Only the brand icon was missing.
+- The new icon is our own flat drawing of an INCH charger, based on the shape of the charger picture on its login page: a tall dark box with rounded corners, a slanted pill-shaped front panel, and a green lightning bolt. It copies no Etrel picture or logo.
+- The icons are in custom_components/etrel/brand: icon.png at 256 pixels, icon@2x.png at 512 pixels, and lighter dark_ versions for dark backgrounds. The script tools/brand_icons.py draws them, so they can be changed and redrawn.
