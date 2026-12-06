@@ -228,3 +228,4 @@ Trying to resume a Modbus pause, with about 10 A of room:
 - The charger device is now registered through a small method, registry_fields, that uses as_dict when the device info has it and the plain dictionary otherwise. So the integration works without the warning on 2026.12 and still works on 2026.10 and 2026.11. Two tests cover both kinds.
 - The icon drawing script now has three tests too, so test coverage is back at 96 percent. All 166 tests pass.
 - Version 0.2.3 also carries the README with the Marketplace install steps, which the Marketplace shows from the installed release.
+- Release 0.2.3 is published on GitHub, with both checks passing. Production was updated through the Marketplace: "Refresh information" in the repository's menu showed the update at once, and Update installed it. After a restart the charger and its building meter device loaded as before, with no entity unavailable, and the DeviceInfo warning is gone from the log.
