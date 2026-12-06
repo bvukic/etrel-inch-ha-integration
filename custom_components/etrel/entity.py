@@ -20,6 +20,7 @@ entity unavailable.
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
 from homeassistant.helpers.entity import EntityDescription
@@ -52,6 +53,18 @@ class DeviceRef:
 
     scope: str
     info: DeviceInfo | ChildDeviceInfo
+
+    def registry_fields(self) -> dict[str, Any]:
+        """Return the device's fields, to pass to the device registry by keyword.
+
+        Since Home Assistant 2026.12 a device info is a class with ``as_dict()``, and
+        unpacking it with ``**`` is deprecated. Before that it was a plain dictionary.
+        """
+        as_dict = getattr(self.info, "as_dict", None)
+        if callable(as_dict):
+            fields: dict[str, Any] = as_dict()
+            return fields
+        return dict(self.info)
 
 
 def _device_id(coordinator: EtrelCoordinator, key: str) -> str:

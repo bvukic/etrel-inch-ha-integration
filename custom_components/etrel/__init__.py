@@ -33,7 +33,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: EtrelConfigEntry) -> boo
     entry.runtime_data = coordinator
     # Register the charger first: connector and meter devices link to its registry ID.
     charger = dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry.entry_id, **charger_device(coordinator).info
+        config_entry_id=entry.entry_id, **charger_device(coordinator).registry_fields()
     )
     coordinator.charger_device_id = charger.id
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

@@ -221,3 +221,10 @@ Trying to resume a Modbus pause, with about 10 A of room:
 - The fork bvukic/default was made, and the pull request "Adds new integration [bvukic/etrel-inch-ha-integration]" is open as hacs/default number 15772. It adds one line to the integration list, in alphabetical order, links release 0.2.2 and the passing HACS and hassfest runs, and allows edits by maintainers.
 - HACS's real checks, such as owner, releases, hassfest and the HACS action, only run once the pull request has the label "New default repository". Until then they show as skipped, and the label check fails. Many other open requests wait in the same state. There are about 700 open requests, so the review can take a long time.
 - HACS asks people not to request reviews, so none was requested. After the merge, the fork can be deleted.
+
+## 6 December 2026: version 0.2.3
+
+- Home Assistant 2026.12 warned that the integration unpacks a device info with two stars, which stops working in Home Assistant 2027.12. Since 2026.12 a device info is a class with an as_dict method; before that it was a plain dictionary.
+- The charger device is now registered through a small method, registry_fields, that uses as_dict when the device info has it and the plain dictionary otherwise. So the integration works without the warning on 2026.12 and still works on 2026.10 and 2026.11. Two tests cover both kinds.
+- The icon drawing script now has three tests too, so test coverage is back at 96 percent. All 166 tests pass.
+- Version 0.2.3 also carries the README with the Marketplace install steps, which the Marketplace shows from the installed release.

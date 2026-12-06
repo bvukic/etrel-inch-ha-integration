@@ -2,7 +2,7 @@
 
 A Home Assistant custom integration for Etrel INCH, INCH Pro and INCH Duo EV chargers. It talks to the charger directly over Modbus TCP on your local network, with no cloud.
 
-Status: first release, 0.2.2. Reading and control work, and both were tested on a real INCH Pro with firmware 7.1.1. You can install it as a custom repository in the Marketplace, which is what HACS is called since Home Assistant 2026.12, or in HACS. It is not yet in the default list.
+Status: release 0.2.3. Reading and control work, and both were tested on a real INCH Pro with firmware 7.1.1. You can install it as a custom repository in the Marketplace, which is what HACS is called since Home Assistant 2026.12, or in HACS. It is not yet in the default list.
 
 ## Firmware
 
@@ -83,7 +83,7 @@ If Home Assistant controls the current, also set the charger's Modbus watchdog, 
 
 ## Features
 
-In release 0.2.2:
+In release 0.2.3:
 
 - Automatic detection of INCH Pro (one connector) and INCH Duo (two connectors). The INCH Duo has not been tested on a real charger yet.
 - Live charging data per connector: status, current, voltage, power and session energy.
