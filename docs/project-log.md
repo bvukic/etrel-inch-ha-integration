@@ -92,3 +92,12 @@ The car was connected, but the house already drew about 7 to 8.5 kW, with 12 to 
 - So a current limit takes effect within one poll interval, both down and back up. Firmware 7.1.1 handles whole values between 6 and 32 A.
 - The heat pump was switched back on, and its zone modes, heating curve and hot water settings were unchanged.
 - Still not tested: pause, how charging resumes, and stop.
+
+## 6 December 2026: pause and stop on a real charger
+
+- Before the test, the heat pump had restarted, and power management lowered the car from 8 A to 6 A by itself, to keep phase 1 under 15 A.
+- Pause: the status became "paused by charger", the same status as a power-management pause, and the car stopped drawing current within ten seconds.
+- A pause from Home Assistant holds. With about 8 A of room for more than a minute, the charger did not resume. Setting a 6 A current limit offered the car 6 A for one poll ("paused by vehicle"), then the charger went back to "paused by charger". Releasing the current limit did not resume charging either.
+- So Etrel's Modbus registers offer no way to resume a paused session. Automations should lower the current to 6 A instead of pausing, unless the session may stay paused until the car is replugged. The user documentation must say this before publishing.
+- Stop: the status became "charging ended" within twenty seconds, the session timer stopped, and the car stayed connected. With no session, the target current shows the connector's maximum, 20 A.
+- Pause and stop look the same in the "Status" sensor as the charger's own pauses, so Home Assistant cannot tell who paused a session.
