@@ -160,3 +160,11 @@ Trying to resume a Modbus pause, with about 10 A of room:
 - The phase count values at 1023 are now documented as 0 for three phases, 1 for single phase on L1 and 2 for single phase on L2.
 - The page also states that a current setpoint cannot be set during the first 45 seconds of a session, while the charger works out the car's minimum and maximum current. This matches the measuring phase seen today.
 - Possible follow-ups: the RFID register, the "reserved" status, and checking the phase count values against both chargers.
+
+## 6 December 2026: Pause off by default, firmware advice and credits
+
+- The "Pause charging" button is now disabled by default, because a pause cannot be undone without replugging. Users can enable it in the entity settings. Two tests cover this.
+- Etrel's knowledge base has a firmware section. The newest release is 7.1.2 from 9 April 2026, with system 7.0.4. Its notes mention improved charging performance and stability fixes, and say that all chargers in a power cluster must run the same version. Both chargers here run 7.1.1, which is what the integration is tested with.
+- The README now has a Firmware section before the install steps. It says the integration is tested with 7.1.1 and points to Etrel's official firmware page, upgrade procedure and web interface guide.
+- The README now has a Credits section for Etrel's Modbus page and register list, and for the community projects used for cross-checks.
+- All 160 tests pass.

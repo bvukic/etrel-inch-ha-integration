@@ -2,7 +2,20 @@
 
 A Home Assistant custom integration for Etrel INCH, INCH Pro and INCH Duo EV chargers. It talks to the charger directly over Modbus TCP on your local network, with no cloud.
 
-Status: in development. Reading works and can be tried by hand. Control is written and tested against a simulated charger, but not yet on a real one.
+Status: in development. Reading and control work, and both were tested on a real INCH Pro with firmware 7.1.1. The integration is not yet in HACS.
+
+## Firmware
+
+This integration is tested with charger firmware 7.1.1, application 7.1.1 on system 7.0.2, on an INCH Pro. Etrel's latest Modbus register list, version 6.0, also requires firmware 7.1.1. Older firmware may lack registers the integration reads, and newer firmware has not been tested yet.
+
+Before you install the integration, check your charger's firmware in its web interface, under Diagnostics. If it is older than 7.1.1, upgrade it with Etrel's official guide and files:
+
+- [Etrel INCH Firmware](https://etrel.atlassian.net/wiki/spaces/EKC/pages/5064097853/Etrel+INCH+Firmware): the latest release and its release notes. In December 2026 the latest is 7.1.2.
+- [New firmware release and upgrade procedure](https://etrel.atlassian.net/wiki/spaces/EKC/pages/5066752001/New+firmware+release+and+upgrade+procedure): read this first. Very old chargers need a special procedure.
+- [How to upgrade the firmware in MyINCH interface](https://etrel.atlassian.net/wiki/spaces/EKC/pages/5064098790/How+to+upgrade+the+firmware+in+MyINCH+interface): the steps in the web interface. Install the system file first, then the application file.
+- [Release notes for 7.1.1](https://etrel.atlassian.net/wiki/spaces/EKC/pages/5621841926/7.1.1): the charger's network settings, including the gateway, must be set before upgrading, or the charger loses its network connection.
+
+Every charger in a power cluster must run the same firmware, or clustering does not work correctly. Upgrade all chargers in a cluster together.
 
 ## Trying it out
 
@@ -30,7 +43,8 @@ The charger does not report its setpoints back, so a limit shows the last value 
 What the commands do, as tested on firmware 7.1.1:
 
 - A current limit takes effect within one poll, and the car follows it within about ten seconds. It can only lower the current: the charger's power management still decides when there is no room at all.
-- Pause cannot be undone over Modbus. The charger seems to carry out a pause by moving the session's departure time to now. Neither a current limit nor releasing it resumes charging. To slow charging down, lower the current limit to 6 A instead of pausing.
+- Pause cannot be undone. Etrel's register list has no resume command, and neither a current limit, a later departure time nor a change of charging mode resumes charging. Only a stop and a replug start charging again. So the "Pause charging" button is disabled by default; you can enable it in the entity settings if you really need it. To slow charging down, lower the current limit to 6 A instead.
+- For about the first 45 seconds of every session, the charger measures how much current the car takes. During that time it does not accept a current limit, and the building limit is not applied yet.
 - Stop ends the session. The car stays connected, and a new session starts when the car is replugged.
 
 If Home Assistant controls the current, also set the charger's Modbus watchdog, as described in [Preparing the charger](docs/charger-setup.md), so the charger falls back to a safe current if Home Assistant stops.
@@ -49,6 +63,12 @@ If Home Assistant controls the current, also set the charger's Modbus watchdog, 
 - [Development plan](docs/development-plan.md).
 - [Developing the integration](docs/development.md).
 - [Project log](docs/project-log.md).
+
+## Credits
+
+- The Modbus registers, their meaning and the 45-second measuring limitation come from Etrel's knowledge base: [Modbus Communication with INCH products](https://etrel.atlassian.net/wiki/spaces/EKC/pages/3485665834/Modbus+Communication+with+INCH+products), including its register list version 6.0 and its example Python scripts. These files are Etrel's and are not included in this repository.
+- The firmware advice comes from Etrel's knowledge base pages linked in the Firmware section.
+- Ideas and cross-checks came from the Home Assistant forum thread [Etrel Inch Modbus TCP communication](https://community.home-assistant.io/t/etrel-inch-modbus-tcp-communication/548968), the community integration [ha-etrel-inch](https://github.com/keethus/ha-etrel-inch) and the [evcc Etrel driver](https://github.com/evcc-io/evcc/blob/master/charger/etrel.go).
 
 ## Licence
 

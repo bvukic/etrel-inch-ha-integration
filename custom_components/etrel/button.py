@@ -1,6 +1,7 @@
 """Buttons for one connector: release the current limit, pause and stop charging.
 
-They exist only when control is switched on.
+They exist only when control is switched on. Pause is disabled by default, because a
+pause cannot be undone without replugging the car.
 """
 
 from collections.abc import Callable, Coroutine
@@ -41,6 +42,10 @@ BUTTONS: tuple[EtrelButtonDescription, ...] = (
         key="pause_charging",
         translation_key="pause_charging",
         press_fn=lambda client, connector: client.pause_charging(connector),
+        # On firmware 7.1.1 a pause cannot be undone over Modbus or the web interface:
+        # only a stop and a replug start charging again. Lowering the current limit
+        # to 6 A is the safe way to slow charging, so this button is off by default.
+        entity_registry_enabled_default=False,
     ),
     EtrelButtonDescription(
         key="stop_charging",

@@ -3,6 +3,7 @@ from typing import Any
 import pytest
 from homeassistant.const import ATTR_ENTITY_ID, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.etrel.etrel_modbus.registers import Port
@@ -25,7 +26,7 @@ async def press(hass: HomeAssistant, key: str) -> None:
 
 @pytest.mark.parametrize(
     ("key", "register"),
-    [("pause_charging", 2), ("stop_charging", 1), ("release_current_limit", 10)],
+    [("stop_charging", 1), ("release_current_limit", 10)],
 )
 @pytest.mark.usefixtures("loaded_entry")
 async def test_buttons_write_their_trigger(
@@ -34,6 +35,32 @@ async def test_buttons_write_their_trigger(
     await press(hass, key)
 
     assert charger.writes[-1] == (Port.CHARGER, register, [1])
+
+
+@pytest.mark.usefixtures("loaded_entry")
+async def test_pause_is_disabled_by_default(hass: HomeAssistant) -> None:
+    registry = er.async_get(hass)
+    found = entity_id(hass, "button", "connector_1_pause_charging")
+    assert found is not None
+    entry = registry.async_get(found)
+    assert entry is not None
+    assert entry.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert hass.states.get(found) is None
+
+
+async def test_pause_writes_its_trigger_once_enabled(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, charger: FakeTransport
+) -> None:
+    registry = er.async_get(hass)
+    found = entity_id(hass, "button", "connector_1_pause_charging")
+    assert found is not None
+    registry.async_update_entity(found, disabled_by=None)
+    await hass.config_entries.async_reload(loaded_entry.entry_id)
+    await hass.async_block_till_done()
+
+    await press(hass, "pause_charging")
+
+    assert charger.writes[-1] == (Port.CHARGER, 2, [1])
 
 
 @pytest.mark.usefixtures("loaded_entry")
