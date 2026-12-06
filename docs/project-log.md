@@ -168,3 +168,11 @@ Trying to resume a Modbus pause, with about 10 A of room:
 - The README now has a Firmware section before the install steps. It says the integration is tested with 7.1.1 and points to Etrel's official firmware page, upgrade procedure and web interface guide.
 - The README now has a Credits section for Etrel's Modbus page and register list, and for the community projects used for cross-checks.
 - All 160 tests pass.
+
+## 6 December 2026: what Etrel says about firmware 7.1.2
+
+- Etrel's 7.1.2 page, application 7.1.2 on system 7.0.4, released 9 April 2026, has only four general release notes: improved charging performance and device reliability, support for more hardware configurations, more stable network and firmware updates, and fixes for display, connectivity and stability issues. It says nothing about power management, the measuring phase or Modbus.
+- The page links to a fuller release notes page, but that page is not public.
+- Requirements from the 7.1.2 page: the charger must already run system 5.0.9 and application 5.4.1 or newer, all chargers in a power cluster must run 7.1.2 for clustering to work, and SOAP 1.6 is no longer supported. The download is about 65 MB.
+- For comparison, the 7.1.1 notes, released 23 January 2026, mention "enhanced power management accuracy, communication reliability, and load balancing". That is the version these chargers run and the integration is tested with.
+- Conclusion: nothing public shows that 7.1.2 changes the behaviour seen today. An upgrade would need both chargers upgraded together and the live tests repeated. Asking Etrel support is the only way to learn more.
