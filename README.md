@@ -18,6 +18,12 @@ The options of each charger set the poll interval, the model, whether to read th
 
 Control is off until you switch on "Allow control" in a charger's options. Then each connector gets a "Current limit" from 6 A up to the installer's maximum, and the buttons "Release current limit", "Pause charging" and "Stop charging". The cluster master also gets a "Household limit" per phase, which its own power management keeps the whole building under. The option "Highest household limit" caps that limit; set it to your main fuse or lower.
 
+The limits depend on your installation, not on the integration:
+
+- An INCH Pro supports up to 32 A per phase. The installer sets a lower maximum per connector in the charger, such as 16 or 20 A, and the "Current limit" follows that maximum.
+- The household limit depends on your main fuse and your agreed power with the grid operator. The "Highest household limit" accepts 6 to 100 A and defaults to 25 A.
+- The values in this project's notes, such as a 15 A building limit and a 20 A connector maximum, are the author's own installation. They are examples, not defaults.
+
 The charger does not report its setpoints back, so a limit shows the last value Home Assistant sent. The sensor "Target current" shows what the charger actually uses.
 
 If Home Assistant controls the current, also set the charger's Modbus watchdog, as described in [Preparing the charger](docs/charger-setup.md), so the charger falls back to a safe current if Home Assistant stops.
