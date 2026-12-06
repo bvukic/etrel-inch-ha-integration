@@ -183,3 +183,12 @@ Trying to resume a Modbus pause, with about 10 A of room:
 - GitHub's email privacy is on, so commits must use the private noreply address. Nothing had been pushed yet, so all 18 earlier commits were rewritten to that address. Their content did not change, only the email on them, so their commit IDs are new. The repository now commits with the noreply address too.
 - The manifest now names bvukic as the code owner, and links to the GitHub repository for documentation and to its issues page for bug reports.
 - Not done yet: creating the GitHub repository, the first push, the checks for Home Assistant and HACS on GitHub, a logo, and the first release.
+
+## 6 December 2026: first push and the GitHub checks
+
+- The code is public at github.com/bvukic/etrel-inch-ha-integration. The main branch was pushed after the owner agreed.
+- A GitHub workflow now runs two checks on every push, once a day and on request: hassfest, which is Home Assistant's own check, and the HACS action.
+- Hassfest passes on the first run.
+- The HACS action passes 8 of its 10 checks. Two fail: the repository has no topics on GitHub, and there is no brand icon yet. HACS looks for the icon at custom_components/etrel/brand/icon.png, and otherwise in Home Assistant's brands repository.
+- HACS also warned that the manifest had no category. The manifest now lists the category "energy.ev_charging", the EV charging part of Home Assistant's energy category. All 160 tests still pass.
+- HACS will also want a full GitHub release, not only a tag, before the integration can join its default list.

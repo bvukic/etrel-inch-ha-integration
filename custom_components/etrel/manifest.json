@@ -1,6 +1,9 @@
 {
   "domain": "etrel",
   "name": "Etrel EV Charger",
+  "categories": [
+    "energy.ev_charging"
+  ],
   "codeowners": [
     "@bvukic"
   ],
