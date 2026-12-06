@@ -46,8 +46,8 @@ class EtrelCoordinator(DataUpdateCoordinator[ChargerSnapshot]):
 
         The charger does not report its setpoint, so this is what the number entities show.
         """
-        self.household_limits: dict[Phase, float | None] = {}
-        """The last household limit Home Assistant sent, per installation phase."""
+        self.cluster_limits: dict[Phase, float | None] = {}
+        """The last cluster limit Home Assistant sent, per installation phase."""
 
     @property
     def description(self) -> ChargerDescription:

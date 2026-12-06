@@ -123,3 +123,11 @@ The user signed in to the garage charger's web interface, and the settings, even
 - The charger had also recorded a departure time of 13:00 for both sessions at 12:21 and 12:22, accepted automatically, with a required energy of about 100 kWh.
 - In the 12:22 session the target current was 20 A, the connector's own maximum, not a value from power management. The likeliest explanation is that the session, started seconds after power management had paused the previous one, was not taken into power management. That is a firmware fault, not yet proven. The fallback current for lost contact with the power management master is 7 A, so it was not that fallback.
 - The web interface has its own web API with remote start, stop charging, change departure time, change charging mode and change availability, but no pause or resume. Remote start is the likely "restart session" the user saw. It needs the web interface's sign-in, so it is not usable from the integration as it stands.
+
+## 6 December 2026: version 0.2.1, the cluster current limit
+
+- Renamed the "household limit" to the "cluster current limit" everywhere: the entities, the option, the client method, the translations and the documentation. Etrel's registers set the most all chargers may draw together, which the web interface calls "maximum cluster current". The building limit can be set only in the web interface.
+- The option is now "Highest cluster current limit", 32 A by default. A value saved by version 0.2.0 under the old key is still read.
+- The cluster current limit now needs only port 503, not a building meter, because a cluster without a meter has the same limit.
+- The README now says what the commands do on firmware 7.1.1, including that a pause cannot be resumed over Modbus.
+- All 159 tests pass, with linting and strict type checking.

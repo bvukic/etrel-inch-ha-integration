@@ -64,14 +64,14 @@
           "phase_2_name": "Name of installation phase 2",
           "phase_3_name": "Name of installation phase 3",
           "allow_control": "Allow control",
-          "household_limit_max": "Highest household limit"
+          "cluster_limit_max": "Highest cluster current limit"
         },
         "data_description": {
           "scan_interval": "How often the charger is read, in seconds.",
           "variant": "Automatic uses the number of connectors the charger reports.",
           "building_meter": "Automatic reads the building meter only if the charger says one is connected.",
-          "allow_control": "Lets Home Assistant set the charging current, pause and stop charging, and set the household limit. Off by default. Switching it off removes the control entities.",
-          "household_limit_max": "The highest household current limit per phase that Home Assistant may set, in amperes. Use your main fuse or lower."
+          "allow_control": "Lets Home Assistant set the charging current, pause and stop charging, and set the cluster current limit. Off by default. Switching it off removes the control entities.",
+          "cluster_limit_max": "The highest cluster current limit per phase that Home Assistant may set, in amperes. The cluster limit caps what all chargers in the cluster draw together. It is not the building limit, which is set in the charger's web interface."
         }
       }
     },
@@ -219,8 +219,8 @@
       "current_limit": {
         "name": "Current limit"
       },
-      "household_limit": {
-        "name": "Household limit {phase}"
+      "cluster_limit": {
+        "name": "Cluster current limit {phase}"
       }
     },
     "button": {

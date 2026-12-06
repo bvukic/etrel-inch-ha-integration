@@ -208,13 +208,14 @@ class EtrelClient:
             connector, ConnectorCommand.DEPARTURE_TIME, RegisterCodec.encode_int64(seconds)
         )
 
-    async def set_household_limit(self, phase: Phase, amps: float, maximum: float) -> None:
-        """Set the household current limit of one meter phase, in A.
+    async def set_cluster_limit(self, phase: Phase, amps: float, maximum: float) -> None:
+        """Set the cluster current limit of one phase, in A.
 
-        Only the cluster master acts on it. ``phase`` is the meter's own phase number.
-        ``maximum`` is the highest limit the caller allows, normally the main fuse.
+        This is the most all chargers in the cluster may draw together on that phase. It
+        is not the building limit. Only the cluster master acts on it. ``maximum`` is the
+        highest limit the caller allows.
         """
-        _check_range("household limit", amps, MIN_CURRENT, maximum)
+        _check_range("cluster limit", amps, MIN_CURRENT, maximum)
         register = (ClusterCommand.LIMIT_L1, ClusterCommand.LIMIT_L2, ClusterCommand.LIMIT_L3)[
             phase - 1
         ]

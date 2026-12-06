@@ -49,3 +49,15 @@ def test_meter_choice_maps_to_client_argument() -> None:
     assert ChargerSettings(building_meter=MeterChoice.AUTO).load_guard is None
     assert ChargerSettings(building_meter=MeterChoice.ON).load_guard is True
     assert ChargerSettings(building_meter=MeterChoice.OFF).load_guard is False
+
+
+def test_cluster_limit_max_defaults_to_32_amperes() -> None:
+    assert ChargerSettings.from_options({}).cluster_limit_max == 32
+
+
+def test_cluster_limit_max_reads_the_key_of_version_0_2_0() -> None:
+    settings = ChargerSettings.from_options({"household_limit_max": 15})
+
+    assert settings.cluster_limit_max == 15
+    assert settings.to_options()["cluster_limit_max"] == 15
+    assert "household_limit_max" not in settings.to_options()

@@ -34,15 +34,15 @@ from homeassistant.helpers.selector import (
 from .const import (
     CONF_ALLOW_CONTROL,
     CONF_BUILDING_METER,
-    CONF_HOUSEHOLD_LIMIT_MAX,
+    CONF_CLUSTER_LIMIT_MAX,
     CONF_PHASE_NAMES,
     CONF_PHASE_TARGETS,
     CONF_SCAN_INTERVAL,
     CONF_VARIANT,
-    DEFAULT_HOUSEHOLD_LIMIT_MAX,
+    DEFAULT_CLUSTER_LIMIT_MAX,
     DOMAIN,
     LOGGER,
-    MAX_HOUSEHOLD_LIMIT_MAX,
+    MAX_CLUSTER_LIMIT_MAX,
     MAX_SCAN_INTERVAL_SECONDS,
     MIN_SCAN_INTERVAL_SECONDS,
 )
@@ -99,11 +99,11 @@ OPTIONS_SCHEMA = probatio.Schema(
         **{probatio.Required(key): TextSelector() for key in CONF_PHASE_NAMES},
         probatio.Optional(CONF_ALLOW_CONTROL, default=False): BooleanSelector(),
         probatio.Optional(
-            CONF_HOUSEHOLD_LIMIT_MAX, default=DEFAULT_HOUSEHOLD_LIMIT_MAX
+            CONF_CLUSTER_LIMIT_MAX, default=DEFAULT_CLUSTER_LIMIT_MAX
         ): NumberSelector(
             NumberSelectorConfig(
                 min=6,
-                max=MAX_HOUSEHOLD_LIMIT_MAX,
+                max=MAX_CLUSTER_LIMIT_MAX,
                 step=1,
                 unit_of_measurement="A",
                 mode=NumberSelectorMode.BOX,

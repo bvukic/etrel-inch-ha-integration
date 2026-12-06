@@ -27,7 +27,7 @@ The first section is "Connection to charger Modbus service (TCP port 502)". The 
 - "Communication fail fallback current", in amperes. Leave it empty if you do not want a fallback. A value below 6 A stops charging.
 - Leave "Secure communication enabled" unticked. The integration uses plain Modbus TCP.
 
-The second section is "Connection to power management Modbus service (TCP port 503)". The integration reads the household energy meter and the cluster through this port. It can also set the household current limit through it.
+The second section is "Connection to power management Modbus service (TCP port 503)". The integration reads the household energy meter and the cluster through this port. It can also set the cluster current limit through it, which caps what all chargers draw together.
 
 - Tick "Modbus communication enabled" here too, if you want the energy meter in Home Assistant.
 - Leave "Secure communication enabled" unticked.
@@ -43,7 +43,7 @@ The charger also has lists of allowed register ranges for each port. They are hi
 
 ## Step 2: check the household energy meter, if you have one
 
-The household meter matters only if you want grid power in Home Assistant, or want Home Assistant to set a household limit.
+The household meter matters only if you want grid power in Home Assistant, or want the charger's power management to keep the building under its limit.
 
 Open Configuration, then in the Power management group open Building power limits. This page shows:
 

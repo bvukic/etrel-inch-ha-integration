@@ -259,20 +259,20 @@ async def test_departure_time_needs_a_time_zone() -> None:
         await client.set_departure_time(1, datetime(2026, 12, 6, 4, 30))
 
 
-async def test_household_limit_goes_to_port_503_per_phase() -> None:
+async def test_cluster_limit_goes_to_port_503_per_phase() -> None:
     fake = FakeTransport.recorded(MASTER)
     client = EtrelClient(fake)
 
-    await client.set_household_limit(Phase.L1, 15, maximum=25)
-    await client.set_household_limit(Phase.L3, 14, maximum=25)
+    await client.set_cluster_limit(Phase.L1, 15, maximum=25)
+    await client.set_cluster_limit(Phase.L3, 14, maximum=25)
 
     assert [(port, address) for port, address, _ in fake.writes] == [
         (Port.POWER_MANAGEMENT, 2000),
         (Port.POWER_MANAGEMENT, 2004),
     ]
     assert float_at(fake) == 14.0
-    with pytest.raises(ValueError, match="household limit must be 6 to 25 A"):
-        await client.set_household_limit(Phase.L2, 26, maximum=25)
+    with pytest.raises(ValueError, match="cluster limit must be 6 to 25 A"):
+        await client.set_cluster_limit(Phase.L2, 26, maximum=25)
 
 
 async def test_charger_refusal_is_raised() -> None:

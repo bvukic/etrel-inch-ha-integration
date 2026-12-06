@@ -64,14 +64,14 @@
           "phase_2_name": "Ime inštalacijske faze 2",
           "phase_3_name": "Ime inštalacijske faze 3",
           "allow_control": "Dovoli upravljanje",
-          "household_limit_max": "Najvišja omejitev hiše"
+          "cluster_limit_max": "Najvišja omejitev toka gruče"
         },
         "data_description": {
           "scan_interval": "Kako pogosto se bere polnilnica, v sekundah.",
           "variant": "Samodejno uporabi število priključkov, ki ga sporoči polnilnica.",
           "building_meter": "Samodejno bere števec stavbe le, če polnilnica sporoči, da je priključen.",
-          "allow_control": "Home Assistantu dovoli nastavljanje toka polnjenja, premor in ustavitev polnjenja ter nastavljanje omejitve hiše. Privzeto izklopljeno. Izklop odstrani entitete za upravljanje.",
-          "household_limit_max": "Najvišja omejitev toka hiše na fazo, ki jo sme nastaviti Home Assistant, v amperih. Uporabite glavno varovalko ali manj."
+          "allow_control": "Home Assistantu dovoli nastavljanje toka polnjenja, premor in ustavitev polnjenja ter nastavljanje omejitve toka gruče. Privzeto izklopljeno. Izklop odstrani entitete za upravljanje.",
+          "cluster_limit_max": "Najvišja omejitev toka gruče na fazo, ki jo sme nastaviti Home Assistant, v amperih. Omejitev gruče omeji skupni tok vseh polnilnic v gruči. To ni omejitev stavbe, ki se nastavi v spletnem vmesniku polnilnice."
         }
       }
     },
@@ -219,8 +219,8 @@
       "current_limit": {
         "name": "Omejitev toka"
       },
-      "household_limit": {
-        "name": "Omejitev hiše {phase}"
+      "cluster_limit": {
+        "name": "Omejitev toka gruče {phase}"
       }
     },
     "button": {

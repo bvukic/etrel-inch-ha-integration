@@ -32,7 +32,7 @@ It lives in `custom_components/etrel/etrel_modbus/`, with no Home Assistant impo
 - Coordinator: polls the charger and hands one typed snapshot to all entities.
 - Devices: one per charger, one per connector, and one for the meter when present.
 - Sensors: status, currents, voltages, power, session energy, lifetime energy, charging mode, and the meter's grid power, signed and as separate import and export values. Phase currents get a sign from their phase's power.
-- Control entities, only when control is on: the car's current limit, release, pause, stop, and the household current limit per phase through the cluster limit registers.
+- Control entities, only when control is on: the car's current limit, release, pause, stop, and the cluster current limit per phase through the cluster limit registers.
 - Diagnostics: a downloadable dump of the raw registers with the serial number hidden.
 - English and Slovenian translations.
 
@@ -54,6 +54,6 @@ It lives in `custom_components/etrel/etrel_modbus/`, with no Home Assistant impo
 1. Set-up: repository, Dev Container, tooling, project log and register recordings. Done on 5 December 2026.
 2. Client library: models, codec and client, read-only, with tests. Done on 5 December 2026.
 3. Home Assistant integration, read-only: config flow, coordinator, sensors, meter device, diagnostics and translations. Code done and tested against both real chargers on 5 December 2026. Installing it on the production Home Assistant, with the garage charger only, is still to do.
-4. Control: car current, release, pause, stop and the household limit, switched off by default. Code and simulated tests done on 5 December 2026; the tests on a real charger wait for the owner's go-ahead. Includes checking which current values firmware 7.1.1 accepts, and whether the charger's overload protection treats solar export as extra room.
+4. Control: car current, release, pause, stop and the cluster current limit, switched off by default. Code and simulated tests done on 5 December 2026. Tested on the garage charger on 6 December 2026: the current limit, release, pause and stop work, and a pause cannot be resumed over Modbus. Version 0.2.1 renamed the "household limit" to the cluster current limit, which is what Etrel's registers really set. Still open: why one session after a quick replug was not limited by power management, and whether the web interface's departure time can resume a paused session. Includes checking which current values firmware 7.1.1 accepts, and whether the charger's overload protection treats solar export as extra room.
 5. Solar surplus: external sensor options and the blueprint, tested on a sunny day.
 6. Publishing: README, HACS checks, first GitHub release, then a request to join the Marketplace default list. The manifest still needs the GitHub account name for codeowners, documentation and issue tracker.

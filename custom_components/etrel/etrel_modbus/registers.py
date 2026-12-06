@@ -30,7 +30,7 @@ class Port(IntEnum):
     """Connector readings and connector commands."""
 
     POWER_MANAGEMENT = 503
-    """Household meter, power cluster readings and cluster commands."""
+    """Building meter, power cluster readings and cluster commands."""
 
 
 class ConnectorRegister(IntEnum):
@@ -82,10 +82,13 @@ class ConnectorCommand(IntEnum):
 
 
 class ClusterCommand(IntEnum):
-    """Holding registers on port 503: the household current limit per phase.
+    """Holding registers on port 503: the cluster current limit per phase.
 
-    The cluster master's power management keeps the building's current at the meter
-    below these limits, sharing what is left among the chargers.
+    Etrel calls them "Cluster set limit". They match the web interface's "maximum cluster
+    current": the most all chargers in the cluster may draw together, per phase. They are
+    not the building limit, which only the web interface sets. The building limit still
+    applies on top. Tested on firmware 7.1.1: a write takes effect without changing the
+    value saved in the web interface.
     """
 
     LIMIT_L1 = 2000  # float32, A, at least 6

@@ -24,7 +24,7 @@ CURRENT_LIMIT = f"number.etrel_{SERIAL}_current_limit"
 def options() -> dict[str, Any]:
     return ChargerSettings(
         allow_control=True,
-        household_limit_max=25,
+        cluster_limit_max=25,
         phase_mapping=PhaseMapping(Phase.L3, Phase.L2, Phase.L1),
     ).to_options()
 
@@ -85,21 +85,21 @@ async def test_unreachable_charger_is_reported(hass: HomeAssistant, charger: Fak
 
 
 @pytest.mark.usefixtures("loaded_entry")
-async def test_household_limit_goes_to_the_mapped_meter_phase(
+async def test_cluster_limit_goes_to_the_mapped_meter_phase(
     hass: HomeAssistant, charger: FakeTransport
 ) -> None:
-    household_1 = entity_id(hass, "number", "charger_household_limit_l1")
-    assert household_1 == f"number.etrel_{SERIAL}_household_limit_l1"
-    state = hass.states.get(household_1)
+    cluster_1 = entity_id(hass, "number", "charger_cluster_limit_l1")
+    assert cluster_1 == f"number.etrel_{SERIAL}_cluster_current_limit_l1"
+    state = hass.states.get(cluster_1)
     assert state is not None
     assert state.attributes["max"] == 25.0
 
-    await set_value(hass, household_1, 14)
+    await set_value(hass, cluster_1, 14)
 
     # Installation phase 1 is the meter's L3, register 2004 on port 503.
     port, address, values = charger.writes[-1]
     assert (port, address, RegisterCodec.float32(values)) == (Port.POWER_MANAGEMENT, 2004, 14.0)
-    assert state_value(hass, "number", "charger_household_limit_l1") == "14.0"
+    assert state_value(hass, "number", "charger_cluster_limit_l1") == "14.0"
 
 
 @pytest.mark.usefixtures("enable_custom_integrations", "patch_tcp")

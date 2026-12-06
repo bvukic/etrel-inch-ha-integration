@@ -70,7 +70,7 @@ These files sit directly in `custom_components/etrel/`.
 - `coordinator.py` holds `EtrelCoordinator`, a scheduled service. Before the first poll it reads what the charger is. Then it reads one snapshot per interval and notifies the entities. It refuses to start if a different charger answers at the address.
 - `entity.py` holds the device structure and `EtrelEntity`, the base class of all entities. A single-connector charger is one device. An INCH Duo gets a child device per connector, which is Home Assistant's way of showing parts of one device. The building meter is its own device, linked to the charger.
 - `sensor.py` and `binary_sensor.py` declare the entities as lists of descriptions, a bit like a table of annotations: key, unit, device class and a small function that picks the value. One generic entity class per platform does the rest. Per-phase values are reordered by the user's phase mapping and named with the user's phase names.
-- `number.py` and `button.py` hold the control entities, and `control.py` the code they share. They exist only when the option "Allow control" is on; switching it off removes them. Every command goes through `run_command`, which turns library errors into translated Home Assistant errors and then asks the coordinator for a fresh reading. The charger cannot report its setpoints, so the coordinator remembers the last value sent, and the numbers restore it after a restart. A household limit for installation phase 1 is sent to whichever meter phase the phase mapping says is phase 1.
+- `number.py` and `button.py` hold the control entities, and `control.py` the code they share. They exist only when the option "Allow control" is on; switching it off removes them. Every command goes through `run_command`, which turns library errors into translated Home Assistant errors and then asks the coordinator for a fresh reading. The charger cannot report its setpoints, so the coordinator remembers the last value sent, and the numbers restore it after a restart. A cluster current limit for installation phase 1 is sent to whichever charger phase the phase mapping says is phase 1.
 - `diagnostics.py` builds the downloadable diagnostics file. It reads every register block once more and hides the address and the serial number.
 - `translations/` holds English and Slovenian texts.
 
@@ -79,7 +79,7 @@ Home Assistant reserves the states "unknown" and "unavailable". So a connector t
 ## How commands reach the charger
 
 - The transport writes with Modbus function code 16. The charger must echo the address and the number of registers; anything else is an error.
-- The client checks every value before sending it, and raises `ValueError` for one the charger must not get: a current limit outside 6 A to the installer's maximum, capped at 32 A; a power limit outside 0 to 22 kW; a household limit below 6 A or above the user's highest limit.
+- The client checks every value before sending it, and raises `ValueError` for one the charger must not get: a current limit outside 6 A to the installer's maximum, capped at 32 A; a power limit outside 0 to 22 kW; a cluster current limit below 6 A or above the user's highest limit.
 - Etrel's own exception code 12 means "current setpoint too high". The integration reports it with its own message.
 - A request on a dead kept-open connection is repeated once. That is safe for every Etrel command, because repeating it changes nothing.
 

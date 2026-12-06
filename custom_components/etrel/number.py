@@ -1,4 +1,4 @@
-"""Number entities: a connector's current limit and the household limit per phase.
+"""Number entities: a connector's current limit and the cluster limit per phase.
 
 They exist only when control is switched on. The charger does not report its setpoints
 back, so each number shows the last value Home Assistant sent, kept in the coordinator and
@@ -23,11 +23,11 @@ from .entity import (
     DeviceRef,
     EtrelEntity,
     charger_device,
+    cluster_of,
     connector_device,
     connector_of,
-    load_guard_of,
 )
-from .etrel_modbus import ChargerSnapshot, ConnectorState, LoadGuardReading, Phase
+from .etrel_modbus import ChargerSnapshot, ConnectorState, Phase, PowerClusterReading
 from .etrel_modbus.registers import MAX_CURRENT, MIN_CURRENT
 
 PARALLEL_UPDATES = 1
@@ -111,35 +111,39 @@ class CurrentLimitNumber(EtrelLimitNumber[ConnectorState]):
         self.async_write_ha_state()
 
 
-class HouseholdLimitNumber(EtrelLimitNumber[LoadGuardReading]):
-    """The household current limit of one installation phase, on the cluster master."""
+class ClusterLimitNumber(EtrelLimitNumber[PowerClusterReading]):
+    """The cluster current limit of one installation phase, on the cluster master.
+
+    It caps what all chargers in the cluster may draw together on that phase. The
+    building limit, set in the charger's web interface, still applies on top.
+    """
 
     def __init__(self, coordinator: EtrelCoordinator, phase: Phase) -> None:
         """Bind the number to an installation phase."""
         super().__init__(
             coordinator,
             NumberEntityDescription(
-                key=f"household_limit_l{int(phase)}", translation_key="household_limit"
+                key=f"cluster_limit_l{int(phase)}", translation_key="cluster_limit"
             ),
             charger_device(coordinator),
-            load_guard_of,
-            coordinator.settings.household_limit_max,
+            cluster_of,
+            coordinator.settings.cluster_limit_max,
             phase,
         )
         self._phase = phase
 
     def _remembered(self) -> float | None:
-        return self.coordinator.household_limits.get(self._phase)
+        return self.coordinator.cluster_limits.get(self._phase)
 
     def _remember(self, value: float | None) -> None:
-        self.coordinator.household_limits[self._phase] = value
+        self.coordinator.cluster_limits[self._phase] = value
 
     async def async_set_native_value(self, value: float) -> None:
         """Send the new limit for the meter phase that is this installation phase."""
         meter_phase = self.coordinator.settings.phase_mapping.inverse().target(self._phase)
         await run_command(
             self.coordinator,
-            self.coordinator.client.set_household_limit(meter_phase, value, self.native_max_value),
+            self.coordinator.client.set_cluster_limit(meter_phase, value, self.native_max_value),
         )
         self._remember(value)
         self.async_write_ha_state()
@@ -155,9 +159,9 @@ async def async_setup_entry(
     if not coordinator.settings.allow_control:
         remove_control_entities(hass, entry, Platform.NUMBER)
         return
-    entities: list[EtrelLimitNumber[ConnectorState] | EtrelLimitNumber[LoadGuardReading]] = [
+    entities: list[EtrelLimitNumber[ConnectorState] | EtrelLimitNumber[PowerClusterReading]] = [
         CurrentLimitNumber(coordinator, number) for number in coordinator.connectors
     ]
-    if load_guard_of(coordinator.data) is not None:
-        entities.extend(HouseholdLimitNumber(coordinator, phase) for phase in Phase)
+    if cluster_of(coordinator.data) is not None:
+        entities.extend(ClusterLimitNumber(coordinator, phase) for phase in Phase)
     async_add_entities(entities)
