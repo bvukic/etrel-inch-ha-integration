@@ -1,0 +1,40 @@
+# Checks that the integration meets the rules of Home Assistant and of HACS.
+#
+# - hassfest is Home Assistant's own check of the manifest, the translations and the
+#   config flow.
+# - The HACS action checks what HACS needs from the repository: the manifest, hacs.json,
+#   the README, the repository description and topics, releases and the brand images.
+#
+# They run on every push and pull request, once a day so that new rules show up early,
+# and on request from the Actions tab.
+
+name: Validate
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hassfest:
+    name: Home Assistant (hassfest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+      - name: Run hassfest
+        uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    name: HACS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run the HACS check
+        uses: hacs/action@main
+        with:
+          category: integration
