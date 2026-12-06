@@ -205,3 +205,12 @@ Trying to resume a Modbus pause, with about 10 A of room:
 - The README now explains how to install the integration through HACS as a custom repository, with a button that opens the repository in HACS in your own Home Assistant, and how to install it by hand from the releases page.
 - The README's feature list now separates what release 0.2.2 has from what is planned, and says that the INCH Duo has not been tested on a real charger yet.
 - Next: ask HACS to add the integration to its default list.
+
+## 6 December 2026: installing release 0.2.2 through the Marketplace on production
+
+- Home Assistant 2026.12 has HACS built in, as a core integration called Marketplace. The old HACS setup on production was taken over by it, including its GitHub connection. The address /hacs now leads to /marketplace, and the "open in HACS" button from my.home-assistant.io opens the Marketplace.
+- The README's install steps were tested on production. The Marketplace's menu has Custom repositories as expected, but there a button "Add from link" opens a dialog with one field for the GitHub address and no type choice. The Marketplace recognised the repository as an integration by itself. The install button is called Install, not Download, and it asks for a confirmation.
+- Release 0.2.2 was installed over the hand-copied version. After the configuration check and a restart, the garage charger loaded with all its entities, the safety automations stayed on, and the car kept charging. The Marketplace shows "Version 0.2.2 installed", with our charger icon. From now on, production gets its updates of the integration through the Marketplace.
+- The current limit and the cluster current limits show unknown after a restart, as before, because the charger does not report its setpoints back.
+- The only warning in the log is the known DeviceInfo deprecation, which stops working in Home Assistant 2027.12. It now points to our issue tracker.
+- The README now describes both the Marketplace and HACS. The Marketplace shows the README of the installed release, so users see the new wording only from the next release.

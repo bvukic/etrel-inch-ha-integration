@@ -2,7 +2,7 @@
 
 A Home Assistant custom integration for Etrel INCH, INCH Pro and INCH Duo EV chargers. It talks to the charger directly over Modbus TCP on your local network, with no cloud.
 
-Status: first release, 0.2.2. Reading and control work, and both were tested on a real INCH Pro with firmware 7.1.1. You can install it through HACS as a custom repository. It is not yet in HACS's default list.
+Status: first release, 0.2.2. Reading and control work, and both were tested on a real INCH Pro with firmware 7.1.1. You can install it as a custom repository in the Marketplace, which is what HACS is called since Home Assistant 2026.12, or in HACS. It is not yet in the default list.
 
 ## Firmware
 
@@ -21,19 +21,29 @@ Every charger in a power cluster must run the same firmware, or clustering does 
 
 First switch on Modbus TCP in the charger's web interface, as described in [Preparing the charger](docs/charger-setup.md).
 
-### With HACS
+### With the Marketplace or HACS
 
-This is the easiest way, and HACS tells you when a new version is out.
+This is the easiest way, and you are told when a new version is out. Since Home Assistant 2026.12, HACS is built in and called Marketplace. Older versions need HACS installed separately.
 
-[![Open this repository in HACS in your Home Assistant.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bvukic&repository=etrel-inch-ha-integration&category=integration)
+[![Open this repository in the Marketplace or HACS in your Home Assistant.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bvukic&repository=etrel-inch-ha-integration&category=integration)
 
-The button above opens this repository in HACS in your own Home Assistant. Without the button:
+The button above opens this repository in your own Home Assistant. Without the button, in Home Assistant 2026.12 or newer:
 
-1. Open HACS in Home Assistant.
+1. Open Marketplace in the sidebar.
 2. Open the menu with three dots in the top right corner, and choose Custom repositories.
-3. Enter the repository address `https://github.com/bvukic/etrel-inch-ha-integration`, choose the type Integration, and choose Add.
+3. Choose "Add from link" in the bottom right corner, enter `https://github.com/bvukic/etrel-inch-ha-integration`, and choose Add. The Marketplace recognises it as an integration by itself. The first time, it asks you to connect it to GitHub.
+4. Open Etrel EV Charger in the list of custom repositories, choose Install, and confirm.
+5. Choose "Restart Home Assistant" when the Marketplace asks for it.
+
+With HACS, in Home Assistant before 2026.12:
+
+1. Open HACS in the sidebar.
+2. Open the menu with three dots in the top right corner, and choose Custom repositories.
+3. Enter `https://github.com/bvukic/etrel-inch-ha-integration`, choose the type Integration, and choose Add.
 4. Search HACS for Etrel EV Charger, open it, and choose Download.
 5. Restart Home Assistant.
+
+If you copied the integration by hand before, installing it this way simply replaces that copy. Your chargers and their settings stay as they are.
 
 ### By hand
 
