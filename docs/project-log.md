@@ -237,4 +237,4 @@ Trying to resume a Modbus pause, with about 10 A of room:
 - On production, a search for "etrel" in the Marketplace finds it. Our copy was added as a custom repository, and the Marketplace now treats it as a normal repository from the default list by itself. Nothing had to be removed or reinstalled. Version 0.2.3 is installed and is the latest, and the update entity works. A real update since the acceptance has not been seen yet, because there has been no new release.
 - The README now tells users to search for the integration, without the custom repository steps. The Marketplace shows the README of the latest release, so users there see the old steps until the next release. The old steps still work.
 - GitHub had no issues, pull requests, comments or security reports on this repository. The daily checks passed every day since 7 December.
-- The fork bvukic/default is no longer needed and can be deleted.
+- The fork bvukic/default was deleted the same day, because it was only needed for the pull request.
