@@ -229,3 +229,12 @@ Trying to resume a Modbus pause, with about 10 A of room:
 - The icon drawing script now has three tests too, so test coverage is back at 96 percent. All 166 tests pass.
 - Version 0.2.3 also carries the README with the Marketplace install steps, which the Marketplace shows from the installed release.
 - Release 0.2.3 is published on GitHub, with both checks passing. Production was updated through the Marketplace: "Refresh information" in the repository's menu showed the update at once, and Update installed it. After a restart the charger and its building meter device loaded as before, with no entity unavailable, and the DeviceInfo warning is gone from the log.
+
+## 17 December 2026: accepted into the HACS default list
+
+- HACS accepted the integration on 14 December 2026. Pull request hacs/default number 15772 got its label, was approved and was merged the same day. The reviewer asked for no changes. The review took 8 days.
+- The integration is in the HACS default list and in the catalogue that the Marketplace and HACS download, with version 0.2.3.
+- On production, a search for "etrel" in the Marketplace finds it. Our copy was added as a custom repository, and the Marketplace now treats it as a normal repository from the default list by itself. Nothing had to be removed or reinstalled. Version 0.2.3 is installed and is the latest, and the update entity works. A real update since the acceptance has not been seen yet, because there has been no new release.
+- The README now tells users to search for the integration, without the custom repository steps. The Marketplace shows the README of the latest release, so users there see the old steps until the next release. The old steps still work.
+- GitHub had no issues, pull requests, comments or security reports on this repository. The daily checks passed every day since 7 December.
+- The fork bvukic/default is no longer needed and can be deleted.
