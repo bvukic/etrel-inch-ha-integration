@@ -1,0 +1,32 @@
+# Dependabot looks for newer versions once a week and opens a pull request for them.
+# Nothing is merged automatically.
+
+version: 2
+updates:
+  # The development tools in requirements_dev.txt.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Ljubljana
+    groups:
+      # One pull request for the code checkers together.
+      code-checkers:
+        patterns:
+          - ruff
+          - mypy
+    ignore:
+      # pytest-homeassistant-custom-component needs one exact version of pytest-cov.
+      # Change pytest-cov by hand, together with that package.
+      - dependency-name: pytest-cov
+
+  # The actions used by the workflows in .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Ljubljana

@@ -1,0 +1,44 @@
+# Checks the code the same way as on a developer's computer.
+#
+# - Ruff checks the formatting and the code style.
+# - mypy checks the types.
+# - pytest runs all tests. No charger is needed: the tests use recorded and fake readings.
+#
+# They run on every push to main and on every pull request, also those from Dependabot,
+# and on request from the Actions tab.
+
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Ruff, mypy and pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements_dev.txt
+      - name: Install the development tools
+        run: scripts/setup
+      - name: Check the formatting
+        run: ruff format --check .
+      - name: Check the code style
+        run: ruff check .
+      - name: Check the types
+        run: mypy
+      - name: Run the tests
+        run: scripts/test

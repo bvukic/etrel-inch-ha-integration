@@ -19,6 +19,22 @@ Run these in the VS Code terminal inside the container.
 
 The VS Code Testing panel also finds the tests, so you can run or debug a single test with a click.
 
+## Checks on GitHub
+
+Two workflows in `.github/workflows` run on GitHub's own computers, on every push to main and on every pull request. For a public repository they are free.
+
+- `validate.yml` checks the rules of Home Assistant and HACS. It also runs once a day.
+- `test.yml` runs the same checks as `scripts/lint` and `scripts/test`: Ruff, mypy and all tests. It only checks and never changes a file, so run `scripts/lint` before you push.
+
+## Updates of the development tools
+
+Dependabot is GitHub's built-in counterpart of Renovate. `.github/dependabot.yml` sets it up. Every Monday it looks for newer versions of the tools in requirements_dev.txt and of the actions in the workflows, and opens a pull request for what it finds. Nothing is merged automatically.
+
+- Merge a pull request from Dependabot only when all checks on it are green.
+- Ruff and mypy come together in one pull request.
+- pytest-cov is left out on purpose, because pytest-homeassistant-custom-component needs one exact version of it. When an update of that package fails because of pytest-cov, change both versions by hand.
+- An update of pytest-homeassistant-custom-component also changes the Home Assistant version the tests use. Update the comment in requirements_dev.txt and the section Versions below.
+
 ## Folder layout
 
 - `custom_components/etrel/` holds the integration. Its subfolder `etrel_modbus/` is the client library that talks to the chargers. The files next to it are the Home Assistant part.
@@ -93,7 +109,7 @@ ETREL_LIVE_HOST=192.0.2.10 pytest tests/test_live.py -s
 
 ## Installing on a Home Assistant OS machine by hand
 
-Until the integration is in the Marketplace, copy the folder into Home Assistant's configuration and restart. On a Home Assistant OS virtual machine on Proxmox, the guest agent can do it from the Mac in one command. Replace `pve2` with your Proxmox host and `116` with the VM number:
+Releases are installed through the Marketplace. To try a version that is not released yet, copy the folder into Home Assistant's configuration and restart. On a Home Assistant OS virtual machine on Proxmox, the guest agent can do it from the Mac in one command. Replace `pve2` with your Proxmox host and `116` with the VM number:
 
 ```bash
 COPYFILE_DISABLE=1 tar czf - --exclude __pycache__ --exclude '.*' -C custom_components etrel | ssh pve2 "qm guest exec 116 --pass-stdin 1 -- docker exec -i homeassistant sh -c 'tar xzf - -C /config/custom_components && chown -R root:root /config/custom_components/etrel'"

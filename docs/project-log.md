@@ -238,3 +238,11 @@ Trying to resume a Modbus pause, with about 10 A of room:
 - The README now tells users to search for the integration, without the custom repository steps. The Marketplace shows the README of the latest release, so users there see the old steps until the next release. The old steps still work.
 - GitHub had no issues, pull requests, comments or security reports on this repository. The daily checks passed every day since 7 December.
 - The fork bvukic/default was deleted the same day, because it was only needed for the pull request.
+
+## 17 December 2026: tests on GitHub and Dependabot
+
+- A second GitHub workflow, Test, runs Ruff, mypy and all tests on every push to main and on every pull request. Until now the tests ran only on the developer's computer.
+- Dependabot checks the development tools and the workflow actions once a week, on Monday morning, and opens pull requests. It was chosen over Renovate because it is built into GitHub, needs no extra app or access token, and is enough for four tools and a few actions. Nothing is merged automatically.
+- pytest-cov is left out, because pytest-homeassistant-custom-component needs one exact version of it.
+- The steps of the new workflow were tried in a fresh Python 3.14 container, without anything installed before. Formatting, code style and types are fine, and 166 tests pass. The live test against a real charger is skipped there, as intended.
+- The newest mypy, 2.5.0, reports 11 type errors in sensor.py that version 2.4.1 does not. So the first pull request from Dependabot for mypy is expected to fail until that code is adjusted. The newest Ruff, 0.17.7, finds nothing.

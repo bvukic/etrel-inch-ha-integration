@@ -47,7 +47,7 @@ It lives in `custom_components/etrel/etrel_modbus/`, with no Home Assistant impo
 - The library is tested with register recordings from real chargers and with fake readers, without a network.
 - The Home Assistant layer is tested with pytest-homeassistant-custom-component.
 - Writes to real chargers happen only with the owner's go-ahead, while someone is present.
-- Continuous integration on GitHub, once published: hassfest, HACS validation, Ruff, mypy and pytest.
+- Continuous integration on GitHub: hassfest, HACS validation, Ruff, mypy and pytest. Dependabot proposes updates of the development tools once a week.
 
 ## Milestones
 
